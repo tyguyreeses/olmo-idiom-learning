@@ -1,0 +1,65 @@
+# Eight Stage 1 checkpoints approximately matched to the 7B manifest's token
+# milestones, plus the 13B run's terminal 5T-token checkpoint. Revisions are
+# immutable commit SHAs verified against the Hugging Face refs and repository
+# trees on 2026-11-24. Each selected revision has config.json and 12 safetensors
+# shards totaling 54,864,845,120 bytes.
+model:
+  repository: allenai/OLMo-2-1124-13B
+  stage: stage1_initial_pretraining
+  comparison: secondary_scale_comparison_to_OLMo-2-1124-7B
+
+checkpoints:
+  - id: checkpoint_0
+    revision_name: stage1-step1000-tokens9B
+    revision: 09b92228a9c4c5f68176f7dc3adb519a4ff64d23
+    training_step: 1000
+    training_tokens: 9000000000
+    matched_7b_checkpoint: checkpoint_0
+  - id: checkpoint_1
+    revision_name: stage1-step66000-tokens554B
+    revision: a6d1c66b7c638ffda26f4c2a78d4a394874a747f
+    training_step: 66000
+    training_tokens: 554000000000
+    matched_7b_checkpoint: checkpoint_1
+  - id: checkpoint_2
+    revision_name: stage1-step132500-tokens1112B
+    revision: e3eda61e3d39a3a08186cc8f99495ac3617c5dc0
+    training_step: 132500
+    training_tokens: 1112000000000
+    matched_7b_checkpoint: checkpoint_2
+  - id: checkpoint_3
+    revision_name: stage1-step199000-tokens1670B
+    revision: 4f99eb902bc27e6c51c3e9f7b167049bc843e9f8
+    training_step: 199000
+    training_tokens: 1670000000000
+    matched_7b_checkpoint: checkpoint_3
+  - id: checkpoint_4
+    revision_name: stage1-step266000-tokens2232B
+    revision: 4dd44db561e8494f00088487b6186fcb0b600f12
+    training_step: 266000
+    training_tokens: 2232000000000
+    matched_7b_checkpoint: checkpoint_4
+  - id: checkpoint_5
+    revision_name: stage1-step331000-tokens2777B
+    revision: 0757c4063b0f88ab4261f6732ffe98af3d70ed3a
+    training_step: 331000
+    training_tokens: 2777000000000
+    matched_7b_checkpoint: checkpoint_5
+  - id: checkpoint_6
+    revision_name: stage1-step398000-tokens3339B
+    revision: 954ae5b311d0579d6204d6b33051f1a6dc3afc6a
+    training_step: 398000
+    training_tokens: 3339000000000
+    matched_7b_checkpoint: checkpoint_6
+  - id: checkpoint_7
+    revision_name: stage1-step464323-tokens3896B
+    revision: b573881edca94584c78c1eea33369432585d6155
+    training_step: 464323
+    training_tokens: 3896000000000
+    matched_7b_checkpoint: checkpoint_7
+  - id: checkpoint_8
+    revision_name: stage1-step596057-tokens5001B
+    revision: 08d2aca2e28ab67ad859793f76ef5c923e94ac11
+    training_step: 596057
+    training_tokens: 5001000000000
+    matched_7b_checkpoint: null
