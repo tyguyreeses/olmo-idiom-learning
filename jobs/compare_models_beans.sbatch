@@ -1,10 +1,10 @@
 #!/bin/bash
 #SBATCH --job-name=olmo-bean-compare
-#SBATCH --time=00:30:00
+#SBATCH --time=00:45:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=64G
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=96G
 #SBATCH --gpus=l40s:1
 #SBATCH --output=logs/bean-compare-%j.out
 #SBATCH --mail-type=BEGIN,END,FAIL

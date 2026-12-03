@@ -6,8 +6,7 @@ import torch
 from huggingface_hub import snapshot_download
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# Compare the terminal Stage 1 checkpoint for each model. The 7B manifest's
-# last entry is checkpoint_7; the 13B manifest's last entry is checkpoint_8.
+# Evaluate every configured checkpoint in both Stage 1 manifests.
 manifest_paths = [
     Path("configs/checkpoints.yaml"),
     Path("configs/checkpoints_olmo2_13b.yaml"),
@@ -19,8 +18,23 @@ output_file.parent.mkdir(parents=True, exist_ok=True)
 if not torch.cuda.is_available():
     raise RuntimeError("No CUDA GPU is available. Submit this script as a GPU Slurm job.")
 
+fieldnames = [
+    "model",
+    "checkpoint_id",
+    "revision_name",
+    "revision",
+    "training_step",
+    "training_tokens",
+    "prompt",
+    "max_new_tokens",
+    "do_sample",
+    "output",
+]
+max_new_tokens = 100
+do_sample = False
+
 with output_file.open("w", newline="", encoding="utf-8") as f:
-    writer = csv.DictWriter(f, fieldnames=["model", "output"])
+    writer = csv.DictWriter(f, fieldnames=fieldnames)
     writer.writeheader()
     f.flush()
 
@@ -29,43 +43,54 @@ with output_file.open("w", newline="", encoding="utf-8") as f:
             config = yaml.safe_load(config_file)
 
         repo = config["model"]["repository"]
-        checkpoint = config["checkpoints"][-1]
-        revision = checkpoint["revision"]
-        model_label = f"{repo}@{checkpoint['revision_name']}"
+        for checkpoint in config["checkpoints"]:
+            revision = checkpoint["revision"]
+            model_label = f"{repo}@{checkpoint['revision_name']}"
 
-        print(f"Loading {model_label}", flush=True)
-        model_path = snapshot_download(
-            repo_id=repo,
-            revision=revision,
-            local_files_only=True,
-        )
-        tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True)
-        model = AutoModelForCausalLM.from_pretrained(
-            model_path,
-            dtype=torch.bfloat16,
-            local_files_only=True,
-        ).to("cuda")
-        model.eval()
-
-        inputs = tokenizer(prompt, return_tensors="pt").to("cuda")
-        with torch.inference_mode():
-            generated = model.generate(
-                **inputs,
-                max_new_tokens=100,
-                do_sample=False,
-                pad_token_id=tokenizer.eos_token_id,
+            print(f"Loading {model_label}", flush=True)
+            model_path = snapshot_download(
+                repo_id=repo,
+                revision=revision,
+                local_files_only=True,
             )
-        response = tokenizer.decode(
-            generated[0, inputs["input_ids"].shape[1]:],
-            skip_special_tokens=True,
-        ).strip()
+            tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True)
+            model = AutoModelForCausalLM.from_pretrained(
+                model_path,
+                dtype=torch.bfloat16,
+                local_files_only=True,
+            ).to("cuda")
+            model.eval()
 
-        writer.writerow({"model": model_label, "output": response})
-        f.flush()
-        print(f"Generated output for {model_label}", flush=True)
+            inputs = tokenizer(prompt, return_tensors="pt").to("cuda")
+            with torch.inference_mode():
+                generated = model.generate(
+                    **inputs,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=do_sample,
+                    pad_token_id=tokenizer.eos_token_id,
+                )
+            response = tokenizer.decode(
+                generated[0, inputs["input_ids"].shape[1]:],
+                skip_special_tokens=True,
+            ).strip()
 
-        del model, tokenizer, inputs, generated
-        gc.collect()
-        torch.cuda.empty_cache()
+            writer.writerow({
+                "model": repo,
+                "checkpoint_id": checkpoint["id"],
+                "revision_name": checkpoint["revision_name"],
+                "revision": revision,
+                "training_step": checkpoint.get("training_step"),
+                "training_tokens": checkpoint.get("training_tokens"),
+                "prompt": prompt,
+                "max_new_tokens": max_new_tokens,
+                "do_sample": do_sample,
+                "output": response,
+            })
+            f.flush()
+            print(f"Generated output for {model_label}", flush=True)
+
+            del model, tokenizer, inputs, generated
+            gc.collect()
+            torch.cuda.empty_cache()
 
 print(f"Saved comparison CSV to {output_file}")
