@@ -4,7 +4,7 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=96G
+#SBATCH --mem=64G
 #SBATCH --gpus=l40s:1
 #SBATCH --output=logs/idiom-13b-test-%j.out
 #SBATCH --mail-type=BEGIN,END,FAIL
