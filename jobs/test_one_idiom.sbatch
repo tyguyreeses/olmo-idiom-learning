@@ -1,0 +1,25 @@
+#!/bin/bash
+#SBATCH --job-name=olmo-idiom-test
+#SBATCH --time=00:15:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=48G
+#SBATCH --gpus=l40s:1
+#SBATCH --output=logs/idiom-test-%j.out
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=tbreese@byu.edu
+
+set -euo pipefail
+cd "$SLURM_SUBMIT_DIR"
+module load miniforge3
+conda activate olmo-test
+export HF_HOME="$HOME/nobackup/autodelete/huggingface"
+export HF_HUB_OFFLINE=1
+
+# One cached checkpoint, one dataset, one idiom for the smoke test.
+python scripts/run_idiom_batch.py \
+  --task-id 0 \
+  --language-set midas_en \
+  --limit 1 \
+  --output-root outputs/idiom_test
