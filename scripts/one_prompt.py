@@ -23,7 +23,7 @@ tokenizer = AutoTokenizer.from_pretrained(
 model = AutoModelForCausalLM.from_pretrained(
     repo,
     revision=revision,
-    torch_dtype=torch.bfloat16,
+    dtype=torch.bfloat16,
     local_files_only=True,
 ).to("cuda")
 model.eval()
