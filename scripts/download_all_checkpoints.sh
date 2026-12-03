@@ -1,21 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Use the same persistent Hugging Face cache as checkpoint_0.
-export HF_HOME="$HOME/.cache/huggingface"
+# Use ORC user scratch for the active model cache. It is not backed up and
+# unused files are auto-deleted after 12 weeks; retain important results in home.
+export HF_HOME="$HOME/nobackup/autodelete/huggingface"
 mkdir -p "$HF_HOME"
 
 # Resolve the project root from this script's location, so it can be launched
 # from any current working directory.
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"
+CONFIG_PATH="${1:-configs/checkpoints.yaml}"
+if [[ "$CONFIG_PATH" != /* ]]; then
+    CONFIG_PATH="$PROJECT_ROOT/$CONFIG_PATH"
+fi
+export CHECKPOINT_CONFIG_PATH="$CONFIG_PATH"
 
 python - <<'PY'
+import os
 from pathlib import Path
 import yaml
 from huggingface_hub import snapshot_download
 
-config_path = Path("configs/checkpoints.yaml")
+config_path = Path(os.environ["CHECKPOINT_CONFIG_PATH"])
 if not config_path.is_file():
     raise SystemExit(f"Missing checkpoint config: {config_path}")
 
