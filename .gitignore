@@ -7,3 +7,4 @@ __pycache__/
 # Original source datasets are private/large; keep normalized data tracked.
 /data/MIDAS/
 /data/PETCI/
+/other

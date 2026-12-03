@@ -11,7 +11,7 @@ Request an ORC account at [rc.byu.edu/account/create](https://rc.byu.edu/account
 From Terminal (macOS/Linux) or PowerShell (Windows), connect using your BYU ORC username:
 
 ```bash
-ssh YOUR_USERNAME@ssh.rc.byu.edu
+ssh tbreese@ssh.rc.byu.edu
 ```
 
 Complete the password and two-factor prompts. If you're new to command-line access, ORC has a [Linux tutorial](https://rc.byu.edu/documentation/unix-tutorial/). You can also use [Open OnDemand](https://ondemand.rc.byu.edu/) in a browser to manage files, submit jobs, and launch supported interactive apps.
@@ -23,7 +23,7 @@ Complete the password and two-factor prompts. If you're new to command-line acce
 - Transfer files with `scp` for simple copies, or use Globus for large datasets. Example from your local computer:
 
 ```bash
-scp my_script.py YOUR_USERNAME@ssh.rc.byu.edu:/home/YOUR_USERNAME/
+scp my_script.py YOUR_USERNAME@ssh.rc.byu.edu:/home/tbreese/
 ```
 
 See ORC's [storage](https://rc.byu.edu/wiki/?id=Storage) and [file transfer](https://rc.byu.edu/wiki/?id=Transferring+Files) guides before moving large datasets.
