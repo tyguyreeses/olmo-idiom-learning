@@ -57,11 +57,13 @@ with output_file.open("w", newline="", encoding="utf-8") as f:
             model = AutoModelForCausalLM.from_pretrained(
                 model_path,
                 dtype=torch.bfloat16,
+                low_cpu_mem_usage=True,
+                device_map={"": 0},
                 local_files_only=True,
-            ).to("cuda")
+            )
             model.eval()
 
-            inputs = tokenizer(prompt, return_tensors="pt").to("cuda")
+            inputs = tokenizer(prompt, return_tensors="pt").to("cuda:0")
             with torch.inference_mode():
                 generated = model.generate(
                     **inputs,

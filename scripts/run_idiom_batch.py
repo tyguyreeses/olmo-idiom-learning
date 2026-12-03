@@ -67,8 +67,13 @@ def main():
     )
     parser.add_argument(
         "--language-set",
+        action="append",
         choices=sorted(LANGUAGE_SETS),
-        help="Process only this set (useful for the one-idiom smoke test).",
+        metavar="SET",
+        help=(
+            "Language set to process; repeat to select multiple sets. "
+            "If omitted, process all sets. Unselected sets are excluded."
+        ),
     )
     parser.add_argument(
         "--limit",
@@ -104,7 +109,7 @@ def main():
     checkpoint_label = checkpoint["id"]
     model_slug = repo.rsplit("/", 1)[-1]
 
-    selected_sets = [args.language_set] if args.language_set else list(LANGUAGE_SETS)
+    selected_sets = list(dict.fromkeys(args.language_set or LANGUAGE_SETS))
     print(
         f"Task {args.task_id}: {repo} / {checkpoint_label} "
         f"({checkpoint['revision_name']})",
@@ -121,8 +126,10 @@ def main():
     model = AutoModelForCausalLM.from_pretrained(
         model_path,
         dtype=torch.bfloat16,
+        low_cpu_mem_usage=True,
+        device_map={"": 0},
         local_files_only=True,
-    ).to("cuda")
+    )
     model.eval()
 
     for language_set in selected_sets:
@@ -150,7 +157,7 @@ def main():
                     record["target_language"], record["target_language"]
                 )
                 prompt = PROMPT.format(target_language=target_language) + record["idiom"]
-                inputs = tokenizer(prompt, return_tensors="pt").to("cuda")
+                inputs = tokenizer(prompt, return_tensors="pt").to("cuda:0")
                 with torch.inference_mode():
                     generated = model.generate(
                         **inputs,

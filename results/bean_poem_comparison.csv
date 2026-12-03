@@ -1,0 +1,105 @@
+model,checkpoint_id,revision_name,revision,training_step,training_tokens,prompt,max_new_tokens,do_sample,output
+allenai/OLMo-2-1124-7B,checkpoint_0,stage1-step150-tokens1B,6c70e16229a09e3f777c7107545a3ce074ff9332,150,1000000000,write me a poem about beans,100,False,....................................................................................................
+allenai/OLMo-2-1124-7B,checkpoint_1,stage1-step133000-tokens558B,5927b6bf6ed58e7bcae31e7537f19e704c80b417,133000,558000000000,write me a poem about beans,100,False,"and rice
+I'll write you a poem about beans and rice
+I'll write you a poem about beans and rice
+I'll write you a poem about beans and rice
+I'll write you a poem about beans and rice
+I'll write you a poem about beans and rice
+I'll write you a poem about beans and rice
+I'll write you a poem about beans and rice
+I'll write you a poem about beans and rice
+I'll write you a poem about beans and"
+allenai/OLMo-2-1124-7B,checkpoint_2,stage1-step265000-tokens1112B,0eb97ce764adb9397ab0c620fc621196635599f7,265000,1112000000000,write me a poem about beans,100,False,"and I'll give you a dollar. 
+
+I'm not sure if I'm going to be able to keep up with this. I'm not sure if I'm going to be able to keep up with anything. I'm not sure if I'm going to be able to keep up with myself. I'm not sure if I'm going to be able to keep up with anything. I'm not sure if I'm going to be able to keep up with anything. I'm not sure if"
+allenai/OLMo-2-1124-7B,checkpoint_3,stage1-step398000-tokens1670B,1b194e7b15c821a0b4262a12e7e5ae70c1b26503,398000,1670000000000,write me a poem about beans,100,False,and rice and the smell of the ocean and the sound of the waves and the taste of the salt on my lips and the feel of the sand between my toes and the sight of the sun setting over the ocean and the sound of the waves crashing against the shore and the taste of the salt on my lips and the feel of the sand between my toes and the sight of the sun setting over the ocean and the sound of the waves crashing against the shore and the taste of the salt on my lips and
+allenai/OLMo-2-1124-7B,checkpoint_4,stage1-step531000-tokens2228B,1ddc92a16ab74d22ee5fca6633dba04c79b22b6a,531000,2228000000000,write me a poem about beans,100,False,I'm not sure what to write about beans. I'm not sure what to write about anything. I'm not sure what to write about anything at all. I'm not sure what to write about anything at all at all. I'm not sure what to write about anything at all at all at all at all. I'm not sure what to write about anything at all at all at all at all at all at all. I'm not sure what to write about anything at all at all
+allenai/OLMo-2-1124-7B,checkpoint_5,stage1-step663000-tokens2781B,3a61e517e41f1226a79b9db0efaa7eb5bee69659,663000,2781000000000,write me a poem about beans,100,False,"and rice
+and I'll write you a poem about beans and rice
+and I'll write you a poem about beans and rice
+and I'll write you a poem about beans and rice
+and I'll write you a poem about beans and rice
+and I'll write you a poem about beans and rice
+and I'll write you a poem about beans and rice
+and I'll write you a poem about beans and rice
+and I'll write you a poem about beans and rice
+and"
+allenai/OLMo-2-1124-7B,checkpoint_6,stage1-step796000-tokens3339B,60f876903a267871c5aedb483dc126ba00070943,796000,3339000000000,write me a poem about beans,100,False,"and rice
+and the way the sun shines on the ocean
+and the way the moon shines on the sea
+and the way the stars shine on the moon
+and the way the sun shines on the stars
+and the way the moon shines on the sun
+and the way the stars shine on the moon
+and the way the sun shines on the stars
+and the way the moon shines on the sea
+and the way the sea shines on the moon
+and the way the moon shines on"
+allenai/OLMo-2-1124-7B,checkpoint_7,stage1-step928646-tokens3896B,c0371f4281bf2376207646c6b62ddc6c442c7577,928646,3896000000000,write me a poem about beans,100,False,"and I'll send you a free copy of my book, The Bean Poems."
+allenai/OLMo-2-1124-13B,checkpoint_0,stage1-step1000-tokens9B,09b92228a9c4c5f68176f7dc3adb519a4ff64d23,1000,9000000000,write me a poem about beans,100,False,". I'm not a big fan of the genre, but I'm not a big fan of the genre. I'm not a big fan of the genre, but I'm not a big fan of the genre. I'm not a big fan of the genre, but I'm not a big fan of the genre. I'm not a big fan of the genre, but I'm not a big fan of the genre. I'm not a big fan of the genre, but I'm not a"
+allenai/OLMo-2-1124-13B,checkpoint_1,stage1-step66000-tokens554B,a6d1c66b7c638ffda26f4c2a78d4a394874a747f,66000,554000000000,write me a poem about beans,100,False,"and I'll give you a dollar."" I said, ""I don't know anything about beans."" He said, ""Well, you can learn."" I said, ""I don't know anything about beans."" He said, ""Well, you can learn."" I said, ""I don't know anything about beans."" He said, ""Well, you can learn."" I said, ""I don't know anything about beans."" He said, ""Well, you can learn."" I said, """
+allenai/OLMo-2-1124-13B,checkpoint_2,stage1-step132500-tokens1112B,e3eda61e3d39a3a08186cc8f99495ac3617c5dc0,132500,1112000000000,write me a poem about beans,100,False,"2. Write a poem about a bean
+  3. Write a poem about a bean
+  4. Write a poem about a bean
+  5. Write a poem about a bean
+  6. Write a poem about a bean
+  7. Write a poem about a bean
+  8. Write a poem about a bean
+  9. Write a poem about a bean
+  10. Write a poem about a bean"
+allenai/OLMo-2-1124-13B,checkpoint_3,stage1-step199000-tokens1670B,4f99eb902bc27e6c51c3e9f7b167049bc843e9f8,199000,1670000000000,write me a poem about beans,100,False,"and I'll give you a dollar."" He said, ""I'll do it."" So he wrote me a poem about beans and I gave him a dollar. He said, ""I'll write you another poem about beans if you give me another dollar."" So I gave him another dollar and he wrote me another poem about beans. I said, ""I'll give you another dollar if you write me another poem about beans."" He said, ""I'll write you another poem about beans if you give"
+allenai/OLMo-2-1124-13B,checkpoint_4,stage1-step266000-tokens2232B,4dd44db561e8494f00088487b6186fcb0b600f12,266000,2232000000000,write me a poem about beans,100,False,""" and I'll write you a poem about beans. I'll write you a poem about beans and you'll write me a poem about beans. We'll write each other poems about beans. We'll write each other poems about beans and we'll send them to each other and we'll read them to each other and we'll laugh and laugh and laugh. We'll laugh and laugh and laugh and laugh and laugh and laugh and laugh and laugh and laugh and laugh and laugh and laugh and laugh and laugh"
+allenai/OLMo-2-1124-13B,checkpoint_5,stage1-step331000-tokens2777B,0757c4063b0f88ab4261f6732ffe98af3d70ed3a,331000,2777000000000,write me a poem about beans,100,False,"and I will write you a poem about
+the way the sun shines on the
+top of your head
+and I will write you a poem
+about the way you look
+when you are sleeping
+and I will write you a poem
+about the way you
+smell like the ocean
+and I will write you a poem
+about the way you
+taste like strawberries
+and I will write you a poem
+about the way you
+sound like a symphony
+and I"
+allenai/OLMo-2-1124-13B,checkpoint_6,stage1-step398000-tokens3339B,954ae5b311d0579d6204d6b33051f1a6dc3afc6a,398000,3339000000000,write me a poem about beans,100,False,"and I'll write you a poem about cheese
+and we'll call it a poem about peas
+and we'll call it a poem about peas
+and we'll call it a poem about peas
+and we'll call it a poem about peas
+and we'll call it a poem about peas
+and we'll call it a poem about peas
+and we'll call it a poem about peas
+and we'll call it a poem about peas
+and we'll call it a poem about peas"
+allenai/OLMo-2-1124-13B,checkpoint_7,stage1-step464323-tokens3896B,b573881edca94584c78c1eea33369432585d6155,464323,3896000000000,write me a poem about beans,100,False,"and I will write you a poem about beans
+and we will trade poems about beans
+and we will have a bean party
+and we will eat beans
+and we will have a bean fight
+and we will have a bean war
+and we will have a bean peace
+and we will make bean love
+and we will make bean babies
+and we will have a bean family
+and we will have a bean house
+and we will have a bean car
+and we will have a"
+allenai/OLMo-2-1124-13B,checkpoint_8,stage1-step596057-tokens5001B,08d2aca2e28ab67ad859793f76ef5c923e94ac11,596057,5001000000000,write me a poem about beans,100,False,"and I'll write you a poem about beans
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be"

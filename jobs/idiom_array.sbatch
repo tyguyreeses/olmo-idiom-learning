@@ -18,9 +18,15 @@ conda activate olmo-test
 export HF_HOME="$HOME/nobackup/autodelete/huggingface"
 export HF_HUB_OFFLINE=1
 
+# Optional script arguments select language sets; with none, all sets run.
+LANGUAGE_SET_ARGS=()
+for language_set in "$@"; do
+  LANGUAGE_SET_ARGS+=(--language-set "$language_set")
+done
+
 # Each array task selects one checkpoint and processes 50 idioms from each
-# of the five separate language-set files.
-python scripts/run_idiom_batch.py \
+# selected language-set file.
+python scripts/run_idiom_batch.py "${LANGUAGE_SET_ARGS[@]}" \
   --sample-size 50 \
   --seed 479 \
   --output-root outputs/idiom_results
