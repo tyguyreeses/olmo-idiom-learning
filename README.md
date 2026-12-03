@@ -87,49 +87,22 @@ The purpose is to investigate the development of idiomatic knowledge during pret
 
 ## Intermediate checkpoints
 
-The experiment should evaluate eight checkpoints from the same OLMo-2-7B training run.
+The experiment evaluates eight checkpoints from **Stage 1 (initial pretraining)** of the same OLMo-2-1124-7B run, spaced across its published 1B–3,896B-token range. The verified manifest is `configs/checkpoints.yaml`. It records each published revision name, immutable Hugging Face commit SHA, training step, and token count.
 
-The checkpoints should represent different points throughout pretraining.
+The revisions and their model files were checked against the Hugging Face model API on 2026-11-23. Every selected revision resolves to a repository tree containing `config.json` and all six safetensors shards. The terminal Stage 1 revision (`stage1-step928646-tokens3896B`) is the final pretraining baseline. The manifest uses commit SHAs for loading so later branch movement cannot change the experiment.
 
-Do not assume checkpoint revision names or training token counts.
+The Hugging Face model card describes Stage 1 as initial pretraining and Stage 2 as additional Dolmino training with multiple ingredient runs/model merging. Accordingly, the Stage 2 ingredient branches and `main` are not included: they are not points from the same Stage 1 trajectory. The model card reports approximately 3.9T tokens for 7B, consistent with the selected terminal Stage 1 revision. Sources: [model card](https://huggingface.co/allenai/OLMo-2-1124-7B) and [published repository revisions](https://huggingface.co/api/models/allenai/OLMo-2-1124-7B/refs).
 
-Implement a checkpoint discovery mechanism using Hugging Face Hub where possible. Allow the user to explicitly define the eight checkpoint revisions in a configuration file.
+Each selected revision contains six weight shards totaling approximately 29.2 GB, so downloading all eight requires roughly 234 GB before cache/temporary space. Verify storage and GPU/runtime compatibility before launching generation.
 
-The checkpoint manifest should contain:
+Checkpoint selection requirements:
 
-```yaml
-model:
-  repository: allenai/OLMo-2-1124-7B
+1. Use these eight verified revisions from the same Stage 1 run.
+2. Keep the ordered progression and final Stage 1 baseline.
+3. Preserve the commit SHAs and metadata in the manifest.
+4. Do not silently substitute unavailable revisions.
 
-checkpoints:
-  - id: checkpoint_0
-    revision: "<verified_revision>"
-    training_step: null
-    training_tokens: null
-
-  - id: checkpoint_1
-    revision: "<verified_revision>"
-    training_step: null
-    training_tokens: null
-
-  # Six additional checkpoints
-```
-
-The user will populate the verified revision names and metadata after inspecting the repository.
-
-### Checkpoint selection requirements
-
-1. Select eight checkpoints from the same training run.
-2. Distribute them throughout the available training progression.
-3. Include the final pretrained checkpoint.
-4. Record training step and token count whenever available.
-5. Record training-stage transitions.
-6. Do not mix checkpoints from different training runs.
-7. Do not silently substitute a checkpoint if a revision is unavailable.
-
-The final checkpoint should serve as the final performance baseline.
-
-The primary independent variable is training progress, preferably measured in tokens processed rather than only training steps.
+The primary independent variable is training progress, measured by published training tokens.
 
 ---
 
