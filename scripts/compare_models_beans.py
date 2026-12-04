@@ -9,7 +9,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # Evaluate explicitly eligible entries, including approved refs with unresolved identity.
 manifest_path = Path("configs/checkpoints_olmo2_13b.yaml")
 prompt = "write me a poem about beans"
-output_file = Path("outputs/bean_poem_comparison.csv")
+output_file = Path("outputs/bean_poem_comparison_v2.csv")
 output_file.parent.mkdir(parents=True, exist_ok=True)
 
 if not torch.cuda.is_available():
