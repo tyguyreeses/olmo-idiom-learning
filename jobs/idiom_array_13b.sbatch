@@ -1,6 +1,6 @@
 #!/bin/bash
-#SBATCH --job-name=olmo-idioms-13b
-#SBATCH --array=8-16%1
+#SBATCH --job-name=olmo-13b-idioms
+#SBATCH --array=0-10%1
 #SBATCH --time=02:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -24,8 +24,8 @@ for language_set in "$@"; do
   LANGUAGE_SET_ARGS+=(--language-set "$language_set")
 done
 
-# Each task (IDs 8-16) selects one 13B checkpoint and processes 50 idioms
-# from each selected language-set file.
+# Each task (IDs 0-10) selects one explicitly eligible 13B manifest label and
+# processes 50 idioms from each selected language-set file. Two labels share a SHA.
 python scripts/run_idiom_batch.py "${LANGUAGE_SET_ARGS[@]}" \
   --sample-size 50 \
   --seed 479 \

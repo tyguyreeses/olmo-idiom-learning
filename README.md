@@ -4,7 +4,7 @@
 
 Build a complete, reproducible research pipeline to investigate how idiomatic expression comprehension develops throughout the pretraining of a large language model.
 
-The project will use intermediate training checkpoints of **OLMo-2-7B Base**, published by the Allen Institute for AI (Ai2), to evaluate how accurately the model understands and explains idiomatic expressions at different points in its training.
+The current experiment uses **OLMo-2 13B** checkpoints and selected post-training endpoints published by the Allen Institute for AI (Ai2), to evaluate idiom explanations across initial pretraining, mid-training, and later supervised/preference/RLVR stages. The 7B model is out of the active scope; its old manifest has been removed.
 
 The experiment will use idiom datasets containing idiomatic expressions and reference explanations across multiple languages. The model will receive an idiom and be instructed to explain its intended meaning in the corresponding language.
 
@@ -65,44 +65,21 @@ Do not introduce a database, web server, frontend, distributed computing framewo
 
 # 3. Model and Checkpoint Selection
 
-## Primary model
+## Current model scope
 
-Use:
+The active study is restricted to OLMo-2 13B. The manifest `configs/checkpoints_olmo2_13b.yaml` contains verified Stage 1 checkpoints, parallel Stage 2 ingredient endpoints, and selected SFT/DPO/final Instruct checkpoints. Stage 2 ingredient runs are parallel conditions, not a single sequential trajectory. The proposed averaged Stage 2 model is recorded as unresolved because the Hugging Face `main` ref shares a SHA with the nominal ingredient-2 step-4000 ref; the target history suggests that branch may be mispublished, and the identity of `main` remains unverified.
 
-`allenai/OLMo-2-1124-7B`
+Hugging Face repositories include `allenai/OLMo-2-1124-13B`, `allenai/OLMo-2-1124-13B-SFT`, `allenai/OLMo-2-1124-13B-DPO`, and `allenai/OLMo-2-1124-13B-Instruct`.
 
-Hugging Face repository:
+The 7B manifest and active 7B job array have been removed. Do not infer that SFT, DPO, or Instruct scores are points on the Stage 1 pretraining curve; report those as separate post-training stages.
 
-https://huggingface.co/allenai/OLMo-2-1124-7B
+## Checkpoint inventory
 
-This is the base pretrained model, not the instruction-tuned version.
+The active manifest is `configs/checkpoints_olmo2_13b.yaml`. It records the 2.500T-token Stage 1 checkpoint, the 5.001T Stage 1 endpoint, four parallel Stage 2 ingredient endpoints, an explicitly unresolved candidate for the official Stage 2 average, and SFT/DPO/final Instruct entries. Every selected ref is pinned by immutable SHA.
 
-Do not use:
-- OLMo-2-1124-7B-Instruct
-- OLMo-2-1124-7B-SFT
-- OLMo-3 models
-- Other model families
+Verification details, including required model-file checks and the Stage 2 ref alias, are in `reports/olmo2_13b_checkpoint_verification.md`. No weights were downloaded as part of that verification. The `main` and nominal ingredient-2 step-4000 refs are retained as separate evaluation labels but share one commit; their actual historical roles remain unresolved.
 
-The purpose is to investigate the development of idiomatic knowledge during pretraining rather than instruction-following performance.
-
-## Intermediate checkpoints
-
-The experiment evaluates eight checkpoints from **Stage 1 (initial pretraining)** of the same OLMo-2-1124-7B run, spaced across its published 1B–3,896B-token range. The verified manifest is `configs/checkpoints.yaml`. It records each published revision name, immutable Hugging Face commit SHA, training step, and token count.
-
-The revisions and their model files were checked against the Hugging Face model API on 2026-11-23. Every selected revision resolves to a repository tree containing `config.json` and all six safetensors shards. The terminal Stage 1 revision (`stage1-step928646-tokens3896B`) is the final pretraining baseline. The manifest uses commit SHAs for loading so later branch movement cannot change the experiment.
-
-The Hugging Face model card describes Stage 1 as initial pretraining and Stage 2 as additional Dolmino training with multiple ingredient runs/model merging. Accordingly, the Stage 2 ingredient branches and `main` are not included: they are not points from the same Stage 1 trajectory. The model card reports approximately 3.9T tokens for 7B, consistent with the selected terminal Stage 1 revision. Sources: [model card](https://huggingface.co/allenai/OLMo-2-1124-7B) and [published repository revisions](https://huggingface.co/api/models/allenai/OLMo-2-1124-7B/refs).
-
-Each selected revision contains six weight shards totaling approximately 29.2 GB, so downloading all eight requires roughly 234 GB before cache/temporary space. Verify storage and GPU/runtime compatibility before launching generation.
-
-Checkpoint selection requirements:
-
-1. Use these eight verified revisions from the same Stage 1 run.
-2. Keep the ordered progression and final Stage 1 baseline.
-3. Preserve the commit SHAs and metadata in the manifest.
-4. Do not silently substitute unavailable revisions.
-
-The primary independent variable is training progress, measured by published training tokens.
+The Stage 1 and Stage 2 ingredients are separate training conditions. SFT → DPO → final Instruct/RLVR is recorded as a later sequence, not mixed into the Stage 1 trajectory. The primary training-progress variable is published token count where available; post-training model cards do not provide token/step counts for every release.
 
 ---
 
@@ -275,7 +252,7 @@ The actual prompt and examples should be stored in configuration files rather th
 
 ## Important base-model consideration
 
-OLMo-2-7B Base is a pretrained causal language model, not an instruction-tuned chat model.
+OLMo-2 13B Base is a pretrained causal language model, not an instruction-tuned chat model.
 
 Do not assume it supports a chat template.
 
@@ -337,7 +314,7 @@ Example:
 {
   "experiment_id": "olmo2_idiom_study_v1",
   "checkpoint_id": "checkpoint_0",
-  "model_repository": "allenai/OLMo-2-1124-7B",
+  "model_repository": "allenai/OLMo-2-1124-13B",
   "model_revision": "verified_revision",
   "training_step": 1000,
   "training_tokens": 5000000000,
@@ -673,13 +650,13 @@ All cluster-specific values must be configurable.
 
 Use one Slurm array task per checkpoint.
 
-The intended configuration is:
+The current manifest has 11 explicitly evaluation-eligible labels. The `main` average candidate and nominal ingredient-2 step-4000 entry share one commit but are retained separately for visualization. The active Slurm array is:
 
 ```bash
-#SBATCH --array=0-7%4
+#SBATCH --array=0-10%1
 ```
 
-This creates eight independent tasks while allowing at most four to run concurrently.
+This creates one task per label and allows one to run at a time; the two alias tasks are not independent model artifacts.
 
 Each task:
 
@@ -699,12 +676,12 @@ Use these as configurable starting values:
 | Resource | Initial request |
 |---|---|
 | Nodes | 1 |
-| GPUs | 1 |
-| CPUs | 4 |
-| System RAM | 32 GB |
-| GPU memory | Prefer 24 GB or more |
-| Wall time | 4 hours, subject to benchmarking |
-| Concurrent tasks | 4 |
+| GPUs | 1 L40S |
+| CPUs | 1 per task (adjust from accounting if needed) |
+| System RAM | 64 GB for 13B tasks; validated 13B peak was about 52.9 GiB |
+| GPU memory | L40S 48 GB |
+| Wall time | 2 hours per array task, then tune from `sacct` |
+| Concurrent tasks | 1 per array |
 
 These are initial estimates, not guaranteed cluster requirements.
 
@@ -731,8 +708,8 @@ Example structure:
 ```bash
 #!/bin/bash
 
-#SBATCH --job-name=olmo-idioms
-#SBATCH --array=0-7%4
+#SBATCH --job-name=olmo-13b-idioms
+#SBATCH --array=0-10%1
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
@@ -789,7 +766,7 @@ olmo-idiom-study/
 ├── configs/
 │   ├── experiment.yaml
 │   ├── datasets.yaml
-│   ├── checkpoints.yaml
+│   ├── checkpoints_olmo2_13b.yaml
 │   ├── generation.yaml
 │   ├── evaluation.yaml
 │   └── prompts/
@@ -1295,12 +1272,12 @@ Prioritize a working, testable pipeline over unnecessary abstractions.
 The final product should allow the researcher to:
 
 1. Supply the MIDAS and PETCI datasets.
-2. Configure eight verified OLMo-2-7B checkpoints.
+2. Configure verified OLMo-2 13B checkpoints and selected post-training endpoints.
 3. Configure target languages and few-shot examples.
 4. Run a local smoke test.
-5. Submit an eight-task Slurm job array.
+5. Submit the 11-label 13B Slurm array only after the pilot and checkpoint selection are approved.
 6. Collect all generated explanations.
 7. Evaluate the explanations.
 8. Generate final statistical summaries and visualizations.
 
-**The central goal is a reproducible experiment that measures idiomatic comprehension across the training progression of OLMo-2-7B.**
+**The central goal is a reproducible experiment that measures idiom comprehension across OLMo-2 13B training stages.**

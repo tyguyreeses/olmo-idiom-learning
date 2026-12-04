@@ -17,9 +17,9 @@ conda activate olmo-test
 export HF_HOME="$HOME/nobackup/autodelete/huggingface"
 export HF_HUB_OFFLINE=1
 
-# Isolated 13B load and a single idiom to measure memory after streaming load.
+# One idiom on the verified 13B Stage 1 endpoint (manifest task ID 1).
 python scripts/run_idiom_batch.py \
-  --task-id 16 \
+  --task-id 1 \
   --language-set midas_en \
   --limit 1 \
-  --output-root outputs/idiom_test_13b
+  --output-root outputs/idiom_test_13b_endpoint

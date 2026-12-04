@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=olmo-five-prompts
-#SBATCH --time=00:05:00
+#SBATCH --time=00:15:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --mem=48G
+#SBATCH --mem=64G
 #SBATCH --gpus=l40s:1
 #SBATCH --output=logs/olmo-%j.out
 #SBATCH --mail-type=BEGIN,END,FAIL
@@ -13,6 +13,6 @@ set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
 module load miniforge3
 conda activate olmo-test
-export HF_HOME="$HOME/.cache/huggingface"
+export HF_HOME="$HOME/nobackup/autodelete/huggingface"
 export HF_HUB_OFFLINE=1
 python scripts/five_prompts.py

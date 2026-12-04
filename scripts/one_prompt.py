@@ -3,10 +3,10 @@ import yaml
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-with Path("configs/checkpoints.yaml").open() as f:
+with Path("configs/checkpoints_olmo2_13b.yaml").open() as f:
     config = yaml.safe_load(f)
 checkpoint = config["checkpoints"][0]
-repo = config["model"]["repository"]
+repo = checkpoint.get("repository", config["model"]["repository"])
 revision = checkpoint["revision"]
 
 prompt = "Write a short poem about beans."
@@ -24,11 +24,13 @@ model = AutoModelForCausalLM.from_pretrained(
     repo,
     revision=revision,
     dtype=torch.bfloat16,
+    low_cpu_mem_usage=True,
+    device_map={"": 0},
     local_files_only=True,
-).to("cuda")
+)
 model.eval()
 
-inputs = tokenizer(prompt, return_tensors="pt").to("cuda")
+inputs = tokenizer(prompt, return_tensors="pt").to("cuda:0")
 with torch.inference_mode():
     generated = model.generate(
         **inputs,

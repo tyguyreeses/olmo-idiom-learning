@@ -1,65 +1,151 @@
-# Eight Stage 1 checkpoints approximately matched to the 7B manifest's token
-# milestones, plus the 13B run's terminal 5T-token checkpoint. Revisions are
-# immutable commit SHAs verified against the Hugging Face refs and repository
-# trees on 2026-11-24. Each selected revision has config.json and 12 safetensors
-# shards totaling 54,864,845,120 bytes.
+# OLMo-2 13B checkpoint inventory for the idiom-learning study.
+# Revisions are immutable Hugging Face commit SHAs. Model weights have NOT
+# been downloaded as part of this verification.
 model:
   repository: allenai/OLMo-2-1124-13B
-  stage: stage1_initial_pretraining
-  comparison: secondary_scale_comparison_to_OLMo-2-1124-7B
+  architecture: OLMo-2 13B
+  scope: Stage 1, Stage 2 mid-training branches, and post-training endpoints
+  notes:
+    - Stage 2 ingredient runs are parallel runs initialized from the Stage 1 endpoint.
+    - SFT, DPO, and final Instruct/RLVR are separate sequential post-training stages.
+    - The official averaged Stage 2 model has not been identified in a verified HF ref.
 
 checkpoints:
-  - id: checkpoint_0
-    revision_name: stage1-step1000-tokens9B
-    revision: 09b92228a9c4c5f68176f7dc3adb519a4ff64d23
-    training_step: 1000
-    training_tokens: 9000000000
-    matched_7b_checkpoint: checkpoint_0
-  - id: checkpoint_1
-    revision_name: stage1-step66000-tokens554B
-    revision: a6d1c66b7c638ffda26f4c2a78d4a394874a747f
-    training_step: 66000
-    training_tokens: 554000000000
-    matched_7b_checkpoint: checkpoint_1
-  - id: checkpoint_2
-    revision_name: stage1-step132500-tokens1112B
-    revision: e3eda61e3d39a3a08186cc8f99495ac3617c5dc0
-    training_step: 132500
-    training_tokens: 1112000000000
-    matched_7b_checkpoint: checkpoint_2
-  - id: checkpoint_3
-    revision_name: stage1-step199000-tokens1670B
-    revision: 4f99eb902bc27e6c51c3e9f7b167049bc843e9f8
-    training_step: 199000
-    training_tokens: 1670000000000
-    matched_7b_checkpoint: checkpoint_3
-  - id: checkpoint_4
-    revision_name: stage1-step266000-tokens2232B
-    revision: 4dd44db561e8494f00088487b6186fcb0b600f12
-    training_step: 266000
-    training_tokens: 2232000000000
-    matched_7b_checkpoint: checkpoint_4
-  - id: checkpoint_5
-    revision_name: stage1-step331000-tokens2777B
-    revision: 0757c4063b0f88ab4261f6732ffe98af3d70ed3a
-    training_step: 331000
-    training_tokens: 2777000000000
-    matched_7b_checkpoint: checkpoint_5
-  - id: checkpoint_6
-    revision_name: stage1-step398000-tokens3339B
-    revision: 954ae5b311d0579d6204d6b33051f1a6dc3afc6a
-    training_step: 398000
-    training_tokens: 3339000000000
-    matched_7b_checkpoint: checkpoint_6
-  - id: checkpoint_7
-    revision_name: stage1-step464323-tokens3896B
-    revision: b573881edca94584c78c1eea33369432585d6155
-    training_step: 464323
-    training_tokens: 3896000000000
-    matched_7b_checkpoint: checkpoint_7
-  - id: checkpoint_8
+  - id: stage1_mid_2500B
+    repository: allenai/OLMo-2-1124-13B
+    revision_name: stage1-step298000-tokens2500B
+    revision: 636bee3bdf7f48039f856e56e6f9bcdfc20cd287
+    training_stage: stage1_initial_pretraining
+    training_step: 298000
+    training_tokens: 2500000000000
+    evaluation_eligible: true
+    verification_status: verified
+
+  - id: stage1_endpoint_5001B
+    repository: allenai/OLMo-2-1124-13B
     revision_name: stage1-step596057-tokens5001B
     revision: 08d2aca2e28ab67ad859793f76ef5c923e94ac11
+    training_stage: stage1_initial_pretraining_endpoint
     training_step: 596057
     training_tokens: 5001000000000
-    matched_7b_checkpoint: null
+    evaluation_eligible: true
+    verification_status: verified
+
+  # Parallel mid-training runs (not consecutive checkpoints in one lineage).
+  - id: stage2_ingredient1_endpoint
+    repository: allenai/OLMo-2-1124-13B
+    revision_name: stage2-ingredient1-step11931-tokens100B
+    revision: f623f8e239cb004e729ef08bc6d0207811fffa64
+    training_stage: stage2_midtraining_ingredient1_parallel
+    training_step: 11931
+    training_tokens: 100000000000
+    evaluation_eligible: true
+    verification_status: verified
+    parent_checkpoint_id: stage1_endpoint_5001B
+
+  - id: stage2_ingredient2_endpoint
+    repository: allenai/OLMo-2-1124-13B
+    revision_name: stage2-ingredient2-step11931-tokens100B
+    revision: bf5d4228dfa97b13cf2b8579ebbfd167f4bd6b76
+    training_stage: stage2_midtraining_ingredient2_parallel
+    training_step: 11931
+    training_tokens: 100000000000
+    evaluation_eligible: true
+    verification_status: verified
+    parent_checkpoint_id: stage1_endpoint_5001B
+
+  - id: stage2_ingredient3_endpoint
+    repository: allenai/OLMo-2-1124-13B
+    revision_name: stage2-ingredient3-step11931-tokens100B
+    revision: c30a40278133d329656d0ba11eb1e326345e5fc1
+    training_stage: stage2_midtraining_ingredient3_parallel
+    training_step: 11931
+    training_tokens: 100000000000
+    evaluation_eligible: true
+    verification_status: verified
+    parent_checkpoint_id: stage1_endpoint_5001B
+
+  - id: stage2_ingredient4_endpoint
+    repository: allenai/OLMo-2-1124-13B
+    revision_name: stage2-ingredient4-step35773-tokens300B
+    revision: 240ca9bb511c1de03c982372bdb13281c4d4e1f0
+    training_stage: stage2_midtraining_ingredient4_parallel
+    training_step: 35773
+    training_tokens: 300000000000
+    evaluation_eligible: true
+    verification_status: verified
+    parent_checkpoint_id: stage1_endpoint_5001B
+
+  # These two refs intentionally remain separate evaluation labels, even though
+  # both currently resolve to the same immutable commit. Their artifact identity
+  # is ambiguous; preserve both rows so downstream plots expose the HF labeling.
+  - id: stage2_main_average_candidate
+    repository: allenai/OLMo-2-1124-13B
+    revision_name: main
+    revision: 3fefddc1bf18a30e1d9b91000271630718f2aa8b
+    training_stage: stage2_main_average_candidate_identity_unresolved
+    training_step: null
+    training_tokens: null
+    requested_role: official_averaged_stage2_model_candidate
+    evaluation_eligible: true
+    verification_status: ref_verified_identity_unresolved
+    identity_status: unresolved_official_average_vs_other_artifact
+    artifact_equivalence_group: hf_commit_3fefddc1bf18a30e1d9b91000271630718f2aa8b
+    notes:
+      - This main ref currently has the same SHA as the nominal ingredient-2 step-4000 ref below.
+      - Evaluate under the main/average-candidate label, without claiming it is the official average.
+
+  - id: stage2_ingredient2_step4000_ref
+    repository: allenai/OLMo-2-1124-13B
+    revision_name: stage2-ingredient2-step4000-tokens34B
+    revision: 3fefddc1bf18a30e1d9b91000271630718f2aa8b
+    training_stage: stage2_ingredient2_nominal_step4000_identity_unresolved
+    training_step: 4000
+    training_tokens: 34000000000
+    requested_role: nominal_ingredient2_step4000_checkpoint
+    evaluation_eligible: true
+    verification_status: ref_verified_identity_unresolved
+    identity_status: unresolved_official_average_vs_ingredient2
+    artifact_equivalence_group: hf_commit_3fefddc1bf18a30e1d9b91000271630718f2aa8b
+    training_metadata_status: step_and_tokens_taken_from_branch_name_only
+    notes:
+      - The branch name labels this as ingredient 2, step 4000, 34B tokens, but the target has no matching step-4000-specific weight-upload commits.
+      - Preserve and evaluate this label separately from main for transparent visualization; both refs currently resolve to identical files.
+
+  - id: sft_final
+    repository: allenai/OLMo-2-1124-13B-SFT
+    revision_name: main
+    revision: b7ec47ed94f3f1d244d9d3cc53eb5d269f8eceec
+    training_stage: supervised_finetuning
+    training_step: null
+    training_tokens: null
+    evaluation_eligible: true
+    verification_status: verified
+    training_metadata_status: step_and_token_counts_not_published_in_model_card
+    parent_model: allenai/OLMo-2-1124-13B
+
+  - id: dpo_final
+    repository: allenai/OLMo-2-1124-13B-DPO
+    revision_name: main
+    revision: 97a7f33fc8b419808db4ff92795244021e5cf5c2
+    training_stage: direct_preference_optimization
+    training_step: null
+    training_tokens: null
+    evaluation_eligible: true
+    verification_status: verified
+    training_metadata_status: step_and_token_counts_not_published_in_model_card
+    parent_model: allenai/OLMo-2-1124-13B-SFT
+
+  - id: rlvr_instruct_final
+    repository: allenai/OLMo-2-1124-13B-Instruct
+    revision_name: step_780
+    revision: d064cb9fc5d0e5ded5c18bcddb7a6c668bcbe431
+    training_stage: final_rlvr_instruct
+    training_step: 780
+    training_tokens: null
+    evaluation_eligible: true
+    verification_status: verified
+    parent_model: allenai/OLMo-2-1124-13B-Instruct-RLVR2
+    notes:
+      - step_780 is the highest published step ref in this repository.
+      - The repository main ref aliases step_360, so step_780 is pinned explicitly.

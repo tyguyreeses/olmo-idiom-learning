@@ -1,0 +1,14 @@
+Process:
+- started with pulling data from MIDAS and PETCI
+- cleaned the data and selected 300 idioms of each language randomly
+- figured out how to connect to the supercomputer
+- figured out how to run a simple job
+- figured out how to download models onto the supercomputer and query them using a job
+- initially used the OLMo-2-7B and OLMo-2-13B model checkpoints from pretraining
+  - even the final checkpoint of 5T tokens still gave terrible output (see results "bean-poem-comparison.csv")
+  - didn't work for idioms either
+- Decided to use only the 13B model
+  - only 2 checkpoints from pretraining (halfway and end)
+  - the three parallel secondary training models
+  - the combined complete model
+  - and the three sequential fine-tuned model checkpoints

@@ -1,10 +1,10 @@
 #!/bin/bash
-#SBATCH --job-name=olmo-idiom-test
+#SBATCH --job-name=olmo-13b-mid-test
 #SBATCH --time=00:15:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=48G
+#SBATCH --mem=64G
 #SBATCH --gpus=l40s:1
 #SBATCH --output=logs/idiom-test-%j.out
 #SBATCH --mail-type=BEGIN,END,FAIL
@@ -22,4 +22,4 @@ python scripts/run_idiom_batch.py \
   --task-id 0 \
   --language-set midas_en \
   --limit 1 \
-  --output-root outputs/idiom_test
+  --output-root outputs/idiom_test_13b_mid

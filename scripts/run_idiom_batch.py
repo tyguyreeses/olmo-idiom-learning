@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate idiom explanations for one checkpoint and one or more language sets.
 
-The Slurm array maps task IDs 0-7 to the 7B manifest and 8-16 to the 13B
-manifest. Each task loads one checkpoint once and processes every selected set.
+The Slurm array maps task IDs to explicitly evaluation-eligible entries in the
+13B manifest. Ref aliases with unresolved artifact identity may be included when
+explicitly approved, and retain separate output labels.
 """
 from pathlib import Path
 import argparse
@@ -26,10 +27,7 @@ LANGUAGE_NAMES = {
 }
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-MANIFEST_PATHS = [
-    PROJECT_ROOT / "configs/checkpoints.yaml",
-    PROJECT_ROOT / "configs/checkpoints_olmo2_13b.yaml",
-]
+MANIFEST_PATH = PROJECT_ROOT / "configs/checkpoints_olmo2_13b.yaml"
 LANGUAGE_SETS = {
     "midas_ar": PROJECT_ROOT / "data/processed/samples/midas_ar.jsonl",
     "midas_en": PROJECT_ROOT / "data/processed/samples/midas_en.jsonl",
@@ -43,13 +41,14 @@ DEFAULT_SEED = 479
 
 
 def load_tasks():
-    tasks = []
-    for manifest_path in MANIFEST_PATHS:
-        with manifest_path.open(encoding="utf-8") as f:
-            config = yaml.safe_load(f)
-        for checkpoint in config["checkpoints"]:
-            tasks.append((config["model"]["repository"], checkpoint))
-    return tasks
+    with MANIFEST_PATH.open(encoding="utf-8") as f:
+        config = yaml.safe_load(f)
+    default_repo = config["model"]["repository"]
+    return [
+        (checkpoint.get("repository", default_repo), checkpoint)
+        for checkpoint in config["checkpoints"]
+        if checkpoint.get("evaluation_eligible", False) is True
+    ]
 
 
 def read_records(path):
@@ -63,7 +62,7 @@ def main():
         "--task-id",
         type=int,
         default=int(os.environ.get("SLURM_ARRAY_TASK_ID", "0")),
-        help="Global checkpoint task index (0-16 for the current manifests).",
+        help="Index among explicitly evaluation-eligible entries in the 13B manifest.",
     )
     parser.add_argument(
         "--language-set",
@@ -175,8 +174,12 @@ def main():
                     "checkpoint_id": checkpoint_label,
                     "revision": revision,
                     "revision_name": checkpoint["revision_name"],
+                    "training_stage": checkpoint["training_stage"],
                     "training_step": checkpoint["training_step"],
                     "training_tokens": checkpoint["training_tokens"],
+                    "requested_role": checkpoint.get("requested_role"),
+                    "identity_status": checkpoint.get("identity_status"),
+                    "artifact_equivalence_group": checkpoint.get("artifact_equivalence_group"),
                     "language_set": language_set,
                     "idiom_id": record["idiom_id"],
                     "idiom": record["idiom"],
