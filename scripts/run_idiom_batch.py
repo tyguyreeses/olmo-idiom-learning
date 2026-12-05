@@ -149,9 +149,53 @@ def main():
         output_path = output_dir / f"{language_set}.jsonl"
         print(f"{language_set}: {len(records)} records -> {output_path}", flush=True)
 
-        # Each array task owns its output files; flush per record for recoverability.
-        with output_path.open("w", encoding="utf-8") as out:
+        # Resume safely: keep completed records and append only missing idioms.
+        # The same seed, checkpoint, and prompt must be used when restarting.
+        sample_seed = args.seed if args.limit is None else None
+        records_by_id = {record["idiom_id"]: record for record in records}
+        completed_ids = set()
+        if output_path.exists():
+            with output_path.open(encoding="utf-8") as existing:
+                for line_number, line in enumerate(existing, start=1):
+                    if not line.strip():
+                        continue
+                    saved = json.loads(line)
+                    idiom_id = saved.get("idiom_id")
+                    record = records_by_id.get(idiom_id)
+                    if record is None:
+                        raise ValueError(
+                            f"{output_path}:{line_number} contains an idiom outside "
+                            "the current sample; use a new --output-root to start over"
+                        )
+                    target_language = LANGUAGE_NAMES.get(
+                        record["target_language"], record["target_language"]
+                    )
+                    expected_prompt = (
+                        PROMPT.format(target_language=target_language) + record["idiom"]
+                    )
+                    if (
+                        saved.get("checkpoint_id") != checkpoint_label
+                        or saved.get("revision") != revision
+                        or saved.get("prompt") != expected_prompt
+                        or saved.get("sample_seed") != sample_seed
+                    ):
+                        raise ValueError(
+                            f"{output_path}:{line_number} does not match this run; "
+                            "use a new --output-root to start over"
+                        )
+                    completed_ids.add(idiom_id)
+
+        # Each checkpoint task loads the model once, then processes every selected
+        # language set. Flush each result so completed prompts survive cancellation.
+        with output_path.open("a", encoding="utf-8") as out:
             for index, record in enumerate(records, start=1):
+                if record["idiom_id"] in completed_ids:
+                    print(
+                        f"{language_set} [{index}/{len(records)}] "
+                        f"{record['idiom_id']} already saved; skipping",
+                        flush=True,
+                    )
+                    continue
                 target_language = LANGUAGE_NAMES.get(
                     record["target_language"], record["target_language"]
                 )
