@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = PROJECT_ROOT / "outputs/idiom_results_merged.jsonl"
 DEFAULT_OUTPUT = PROJECT_ROOT / "outputs/idiom_evaluations.jsonl"
+LANGUAGE_SET_ORDER = ("midas_en", "midas_ar", "midas_ko", "midas_zh")
 
 
 class CandidateRating(BaseModel):
@@ -164,7 +165,11 @@ def main():
         parser.error("--limit must be at least 1")
 
     groups = load_groups(args.input)
-    ordered_keys = sorted(groups)
+    language_order = {name: index for index, name in enumerate(LANGUAGE_SET_ORDER)}
+    ordered_keys = sorted(
+        groups,
+        key=lambda key: (language_order.get(key[0], len(language_order)), key[1]),
+    )
     if args.limit is not None:
         ordered_keys = ordered_keys[: args.limit]
     completed = read_completed(args.output, args.model)
