@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from datetime import datetime
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -367,7 +366,7 @@ def md_table(headers: list[str], rows: list[list[object]]) -> str:
     return "\n".join(output)
 
 
-def append_markdown(markdown_path: Path, run_id: str, input_path: Path, config_path: Path,
+def append_markdown(markdown_path: Path, input_path: Path, config_path: Path,
                     df: pd.DataFrame, checkpoint_order: list[str], mode: str, judge: str,
                     figure_paths: dict[str, Path]) -> None:
     markdown_path.parent.mkdir(parents=True, exist_ok=True)
@@ -418,7 +417,7 @@ def append_markdown(markdown_path: Path, run_id: str, input_path: Path, config_p
                            [f"{row[checkpoint]:.3f}" for checkpoint in checkpoint_order])
 
     content = [
-        f"\n\n---\n\n## Evaluation analysis run {run_id}\n",
+        "\n\n---\n\n## Evaluation analysis\n",
         f"- Input: `{input_path}`  ",
         f"- Checkpoint order: `{config_path}` (configuration order, not alphabetical)  ",
         f"- Evaluation mode: `{mode}`; judge: `{judge}`  ",
@@ -481,11 +480,10 @@ def main() -> None:
 
     checkpoint_order = checkpoint_order_from_config(args.config)
     df, mode, judge = load_ratings(args.input, checkpoint_order)
-    run_id = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-    figures_dir = args.output_dir / "figures" / run_id
-    figure_paths = create_plots(df, checkpoint_order, figures_dir)
     markdown_path = args.markdown or (args.output_dir / "results.md")
-    append_markdown(markdown_path, run_id, args.input, args.config, df,
+    figures_dir = args.output_dir / "figures"
+    figure_paths = create_plots(df, checkpoint_order, figures_dir)
+    append_markdown(markdown_path, args.input, args.config, df,
                     checkpoint_order, mode, judge, figure_paths)
 
     print(f"Processed {len(df):,} ratings for {df[['language_set', 'idiom_id']].drop_duplicates().shape[0]} idioms.")
