@@ -1,0 +1,17 @@
+Model: allenai/OLMo-2-1124-7B
+Revision: 6c70e16229a09e3f777c7107545a3ce074ff9332
+
+Prompt 1: Write a short poem about beans.
+Response: in the
+
+Prompt 2: Explain the idiom 'spill the beans' in one sentence.
+Response: The the 3. The 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1.
+
+Prompt 3: Why do leaves change color in autumn?
+Response: in the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the
+
+Prompt 4: Describe a sunrise in one vivid sentence.
+Response: ....................................................................................................
+
+Prompt 5: Write a two-sentence story about a helpful robot.
+Response: ....................................................................................................

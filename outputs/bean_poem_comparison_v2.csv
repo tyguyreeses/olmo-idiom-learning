@@ -1,0 +1,63 @@
+model,checkpoint_id,revision_name,revision,training_stage,training_step,training_tokens,requested_role,identity_status,artifact_equivalence_group,prompt,max_new_tokens,do_sample,output
+allenai/OLMo-2-1124-13B,stage1_mid_2500B,stage1-step298000-tokens2500B,636bee3bdf7f48039f856e56e6f9bcdfc20cd287,stage1_initial_pretraining,298000,2500000000000,,,,write me a poem about beans,100,False,""" and I'll write you a poem about beans. I'll even write you a poem about beans if you don't ask me to write you a poem about beans. I'll write you a poem about beans if you ask me to write you a poem about something other than beans. I'll write you a poem about beans if you ask me to write you a poem about something other than beans and I don't know what you're talking about. I'll write you a poem about beans if you"
+allenai/OLMo-2-1124-13B,stage1_endpoint_5001B,stage1-step596057-tokens5001B,08d2aca2e28ab67ad859793f76ef5c923e94ac11,stage1_initial_pretraining_endpoint,596057,5001000000000,,,,write me a poem about beans,100,False,"and I'll write you a poem about beans
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be happy
+and we'll both be"
+allenai/OLMo-2-1124-13B,stage2_ingredient1_endpoint,stage2-ingredient1-step11931-tokens100B,f623f8e239cb004e729ef08bc6d0207811fffa64,stage2_midtraining_ingredient1_parallel,11931,100000000000,,,,write me a poem about beans,100,False,"and I will write you a poem about rice
+and we will be happy
+and we will be sad
+and we will be hungry
+and we will be full
+and we will be happy
+and we will be sad
+and we will be hungry
+and we will be full
+and we will be happy
+and we will be sad
+and we will be hungry
+and we will be full
+and we will be happy
+and we will be sad
+and we will be hungry"
+allenai/OLMo-2-1124-13B,stage2_ingredient2_endpoint,stage2-ingredient2-step11931-tokens100B,bf5d4228dfa97b13cf2b8579ebbfd167f4bd6b76,stage2_midtraining_ingredient2_parallel,11931,100000000000,,,,write me a poem about beans,100,False,""" and ""write me a poem about a bean"" are not the same thing. The first is a request for a poem about beans in general, the second is a request for a poem about a single bean. –  Peter Shor Jun 6 '12 at 12:53
+@PeterShor: I think you're right. I've edited my answer to reflect this. –  Barrie England Jun 6 '12 at 13:02
+@BarrieEngland:"
+allenai/OLMo-2-1124-13B,stage2_ingredient3_endpoint,stage2-ingredient3-step11931-tokens100B,c30a40278133d329656d0ba11eb1e326345e5fc1,stage2_midtraining_ingredient3_parallel,11931,100000000000,,,,write me a poem about beans,100,False,""" and ""write me a poem about a tree"" and ""write me a poem about a dog"" and ""write me a poem about a cat"" and ""write me a poem about a flower"" and ""write me a poem about a bird"" and ""write me a poem about a fish"" and ""write me a poem about a horse"" and ""write me a poem about a cow"" and ""write me a poem about a pig"" and ""write me a poem about a sheep"
+allenai/OLMo-2-1124-13B,stage2_ingredient4_endpoint,stage2-ingredient4-step35773-tokens300B,240ca9bb511c1de03c982372bdb13281c4d4e1f0,stage2_midtraining_ingredient4_parallel,35773,300000000000,,,,write me a poem about beans,100,False,""" and ""write me a poem about a bean"" are not the same thing. The first is a request for a poem about beans in general, while the second is a request for a poem about a specific bean. The second is a much more difficult task, and the first is a much more difficult task if you don't know which bean.
+
+share|improve this answer
+I think you're right, but I'm not sure I agree with your reasoning. The first is a request for"
+allenai/OLMo-2-1124-13B,stage2_main_average_candidate,main,3fefddc1bf18a30e1d9b91000271630718f2aa8b,stage2_main_average_candidate_identity_unresolved,,,official_averaged_stage2_model_candidate,unresolved_official_average_vs_other_artifact,hf_commit_3fefddc1bf18a30e1d9b91000271630718f2aa8b,write me a poem about beans,100,False,""" and ""write me a poem about a tree"" and ""write me a poem about a dog"" and ""write me a poem about a cat"" and ""write me a poem about a bird"" and ""write me a poem about a fish"" and ""write me a poem about a snake"" and ""write me a poem about a mouse"" and ""write me a poem about a horse"" and ""write me a poem about a cow"" and ""write me a poem about a pig"
+allenai/OLMo-2-1124-13B,stage2_ingredient2_step4000_ref,stage2-ingredient2-step4000-tokens34B,3fefddc1bf18a30e1d9b91000271630718f2aa8b,stage2_ingredient2_nominal_step4000_identity_unresolved,4000,34000000000,nominal_ingredient2_step4000_checkpoint,unresolved_official_average_vs_ingredient2,hf_commit_3fefddc1bf18a30e1d9b91000271630718f2aa8b,write me a poem about beans,100,False,""" and ""write me a poem about a tree"" and ""write me a poem about a dog"" and ""write me a poem about a cat"" and ""write me a poem about a bird"" and ""write me a poem about a fish"" and ""write me a poem about a snake"" and ""write me a poem about a mouse"" and ""write me a poem about a horse"" and ""write me a poem about a cow"" and ""write me a poem about a pig"
+allenai/OLMo-2-1124-13B-SFT,sft_final,main,b7ec47ed94f3f1d244d9d3cc53eb5d269f8eceec,supervised_finetuning,,,,,,write me a poem about beans,100,False,""" and I'll write you a poem about beans."
+allenai/OLMo-2-1124-13B-DPO,dpo_final,main,97a7f33fc8b419808db4ff92795244021e5cf5c2,direct_preference_optimization,,,,,,write me a poem about beans,100,False,""" and I'll write you a poem about beans.  Here goes:
+
+Beans, beans, the magical fruit
+The more you eat, the more you toot
+The more you toot, the better you feel
+So let's have beans at every meal!
+
+I'm not sure if that's what you were looking for, but it's the best I could do on short notice.  If you have any other requests, feel free to ask!
+
+I hope this helps!"
+allenai/OLMo-2-1124-13B-Instruct,rlvr_instruct_final,step_780,d064cb9fc5d0e5ded5c18bcddb7a6c668bcbe431,final_rlvr_instruct,780,,,,,write me a poem about beans,100,False,""" and I'll write you a poem about beans.  Here goes:
+
+Beans, beans, the magical fruit
+The more you eat, the more you toot
+The more you toot, the better you feel
+So let's have beans at every meal!
+
+I hope you enjoyed that.  Now, let's get back to the serious business of discussing the nutritional benefits of beans.
+
+Beans are a great source of protein, fiber, and complex carbohydrates.  They are also"
