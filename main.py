@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import pandas as pd
 import yaml
 
@@ -16,6 +17,16 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_INPUT = PROJECT_ROOT / "outputs/idiom_evaluations_reference_free.jsonl"
 DEFAULT_CONFIG = PROJECT_ROOT / "configs/checkpoints_olmo2_13b.yaml"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "outputs/idiom_analysis"
+ENGLISH = "blue"
+ARABIC = "orange"
+KOREAN = "green"
+CHINESE = "red"
+LANGUAGE_COLORS = {
+    "midas_en": ENGLISH,
+    "midas_ar": ARABIC,
+    "midas_ko": KOREAN,
+    "midas_zh": CHINESE,
+}
 LANGUAGE_ORDER = ["midas_en", "midas_ar", "midas_ko", "midas_zh"]
 PLOT_EXCLUDED_CHECKPOINT_IDS = {"stage2_ingredient2_step4000_ref"}
 LANGUAGE_NAMES = {
@@ -106,10 +117,11 @@ def ordered_languages(df: pd.DataFrame) -> list[str]:
 
 
 def plot_checkpoint_bars(summary: pd.DataFrame, checkpoint_order: list[str],
-                         title: str, output_path: Path) -> None:
+                         title: str, output_path: Path,
+                         color: str = "#4D4D4D") -> None:
     values = summary.set_index("checkpoint_id")["mean_score"].reindex(checkpoint_order)
     fig, ax = plt.subplots(figsize=(14, 7))
-    ax.bar(range(len(checkpoint_order)), values.values, color="#4472C4", edgecolor="white")
+    ax.bar(range(len(checkpoint_order)), values.values, color=color, edgecolor="white")
     ax.set_xticks(range(len(checkpoint_order)), checkpoint_order, rotation=55, ha="right")
     ax.set_ylim(0, 10)
     ax.set_ylabel("Average score (0–10)")
@@ -129,7 +141,7 @@ def plot_language_idiom_average_boxplot(df: pd.DataFrame, output_path: Path) -> 
         for language in language_order
     ]
     labels = [LANGUAGE_NAMES.get(language, language) for language in language_order]
-    colors = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00"]
+    colors = [LANGUAGE_COLORS.get(language, "#E69F00") for language in language_order]
 
     fig, ax = plt.subplots(figsize=(8, 6))
     boxes = ax.boxplot(
@@ -142,7 +154,7 @@ def plot_language_idiom_average_boxplot(df: pd.DataFrame, output_path: Path) -> 
             "markeredgecolor": "black",
             "markersize": 7,
         },
-        medianprops={"color": "white", "linewidth": 2.5},
+        medianprops={"color": "black", "linewidth": 2.5},
     )
     for i, box in enumerate(boxes["boxes"]):
         box.set_facecolor(colors[i % len(colors)])
@@ -152,6 +164,94 @@ def plot_language_idiom_average_boxplot(df: pd.DataFrame, output_path: Path) -> 
     ax.set_ylabel("Mean score per idiom across checkpoints (0–10)")
     ax.set_title("Distribution of idiom-average scores by language")
     ax.grid(axis="y", alpha=0.25)
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=180, bbox_inches="tight")
+
+
+def plot_stage2_branch_graph(overall: pd.Series, output_path: Path,
+                             language_name: str | None = None) -> None:
+    """Plot pooled or language-specific means with a four-way Stage 2 branch."""
+    stage1_mid = "stage1_mid_2500B"
+    stage1_endpoint = "stage1_endpoint_5001B"
+    ingredient_ids = [
+        "stage2_ingredient1_endpoint",
+        "stage2_ingredient2_endpoint",
+        "stage2_ingredient3_endpoint",
+        "stage2_ingredient4_endpoint",
+    ]
+    average_candidate = "stage2_main_average_candidate"
+    posttraining_ids = ["sft_final", "dpo_final", "rlvr_instruct_final"]
+    needed = [stage1_mid, stage1_endpoint, *ingredient_ids, average_candidate, *posttraining_ids]
+    missing = [checkpoint for checkpoint in needed if checkpoint not in overall.index]
+    if missing:
+        raise ValueError(f"Cannot build Stage 2 branch graph; missing scores for: {missing}")
+
+    x_stage1_mid, x_stage1_endpoint, x_ingredients = 0, 1, 2
+    x_average, x_sft, x_dpo, x_rlvr = 3, 4, 5, 6
+    x_by_checkpoint = {
+        stage1_mid: x_stage1_mid,
+        stage1_endpoint: x_stage1_endpoint,
+        **{checkpoint: x_ingredients for checkpoint in ingredient_ids},
+        average_candidate: x_average,
+        "sft_final": x_sft,
+        "dpo_final": x_dpo,
+        "rlvr_instruct_final": x_rlvr,
+    }
+
+    fig, ax = plt.subplots(figsize=(12, 7))
+    sequence_color = "#4D4D4D"
+    ax.plot(
+        [x_stage1_mid, x_stage1_endpoint],
+        [overall.loc[stage1_mid], overall.loc[stage1_endpoint]],
+        color=sequence_color, marker="o", linewidth=2.5, markersize=8,
+        label="Stage 1",
+    )
+    colors = ["#0072B2", "#D55E00", "#009E73", "#CC79A7"]
+    markers = ["o", "s", "^", "D"]
+    legend_handles = []
+    for i, checkpoint in enumerate(ingredient_ids):
+        color, marker = colors[i], markers[i]
+        ax.plot(
+            [x_stage1_endpoint, x_ingredients, x_average],
+            [overall.loc[stage1_endpoint], overall.loc[checkpoint], overall.loc[average_candidate]],
+            color=color, linewidth=2.5, alpha=0.9, zorder=2,
+        )
+        ax.scatter([x_ingredients], [overall.loc[checkpoint]], color=color,
+                   marker=marker, s=90, zorder=4)
+        legend_handles.append(Line2D([0], [0], color=color, marker=marker,
+                                     linewidth=2.5, label=f"Ingredient {i + 1}"))
+
+    # Show the average candidate and later post-training sequence as one trunk.
+    trunk_ids = [average_candidate, *posttraining_ids]
+    trunk_x = [x_by_checkpoint[checkpoint] for checkpoint in trunk_ids]
+    trunk_y = [overall.loc[checkpoint] for checkpoint in trunk_ids]
+    ax.plot(trunk_x, trunk_y, color=sequence_color, marker="o", linewidth=2.5,
+            markersize=8, label="Average candidate and post-training")
+    ax.scatter([x_average], [overall.loc[average_candidate]], marker="D", s=100,
+               facecolor="white", edgecolor=sequence_color, linewidth=2, zorder=5)
+
+    tick_positions = [x_stage1_mid, x_stage1_endpoint, x_ingredients,
+                      x_average, x_sft, x_dpo, x_rlvr]
+    tick_labels = ["Stage 1\n2.5T", "Stage 1\nendpoint", "Ingredients",
+                   "Ingredient\naverage candidate", "SFT", "DPO", "RLVR Instruct"]
+    ax.set_xticks(tick_positions, tick_labels)
+    ax.set_xlim(-0.35, 6.35)
+    ax.set_ylim(0, 10)
+    if language_name is None:
+        ax.set_ylabel("Average score across all languages (0–10)")
+        ax.set_title("Pooled scores with parallel Stage 2 ingredient branches")
+    else:
+        ax.set_ylabel(f"Average score ({language_name}, 0–10)")
+        ax.set_title(f"{language_name} scores with parallel Stage 2 ingredient branches")
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend(handles=[
+        Line2D([0], [0], color=sequence_color, marker="o", linewidth=2.5,
+               label="Stage 1 / post-training"),
+        *legend_handles,
+        Line2D([0], [0], marker="D", markerfacecolor="white",
+               markeredgecolor=sequence_color, color=sequence_color,
+               linestyle="None", markersize=8, label="Ingredient average candidate"),
+    ], loc="best", ncols=2)
     fig.tight_layout()
     fig.savefig(output_path, dpi=180, bbox_inches="tight")
 
@@ -180,14 +280,17 @@ def create_plots(df: pd.DataFrame, checkpoint_order: list[str], output_dir: Path
                    .reindex(plot_order).rename("mean_score").reset_index())
         path = output_dir / f"average_score_by_checkpoint_{language_set}.png"
         plot_checkpoint_bars(summary, plot_order,
-                             f"Average score by checkpoint — {language_name}", path)
+                             f"Average score by checkpoint — {language_name}", path,
+                             color=LANGUAGE_COLORS.get(language_set, "#E69F00"))
         paths[f"Average score by checkpoint — {language_name}"] = path
 
     language_means = (plot_df.groupby("language_set")["score"].mean()
                       .reindex(language_order))
     fig, ax = plt.subplots(figsize=(8, 6))
     labels = [LANGUAGE_NAMES.get(lang, lang) for lang in language_order]
-    ax.bar(labels, language_means.values, color="#70AD47", edgecolor="white")
+    ax.bar(labels, language_means.values,
+           color=[LANGUAGE_COLORS.get(lang, "#E69F00") for lang in language_order],
+           edgecolor="white")
     ax.set_ylim(0, 10)
     ax.set_ylabel("Average score (0–10)")
     ax.set_title("Average score by language — non-aliased checkpoints")
@@ -204,7 +307,6 @@ def create_plots(df: pd.DataFrame, checkpoint_order: list[str], output_dir: Path
     # Language-specific checkpoint values follow the YAML order, minus the duplicate alias.
     fig, ax = plt.subplots(figsize=(15, 8))
     x = range(len(plot_order))
-    colors = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00"]
     markers = ["o", "s", "^", "D", "v"]
     linestyles = ["-", "--", "-.", ":", (0, (3, 1, 1, 1))]
     for i, language_set in enumerate(language_order):
@@ -212,7 +314,8 @@ def create_plots(df: pd.DataFrame, checkpoint_order: list[str], output_dir: Path
         means = (plot_df[plot_df["language_set"] == language_set]
                  .groupby("checkpoint_id", observed=False)["score"].mean()
                  .reindex(plot_order))
-        ax.plot(list(x), means.values, label=language_name, color=colors[i % len(colors)],
+        ax.plot(list(x), means.values, label=language_name,
+                color=LANGUAGE_COLORS.get(language_set, "#E69F00"),
                 marker=markers[i % len(markers)], linestyle=linestyles[i % len(linestyles)],
                 linewidth=2, markersize=6)
     ax.set_xticks(list(x), plot_order, rotation=55, ha="right")
@@ -239,6 +342,19 @@ def create_plots(df: pd.DataFrame, checkpoint_order: list[str], output_dir: Path
     path = output_dir / "average_score_progression_all_languages.png"
     fig.savefig(path, dpi=180, bbox_inches="tight")
     paths["Average score by configured checkpoint order, all languages"] = path
+
+    path = output_dir / "average_score_stage2_ingredient_branches_all_languages.png"
+    plot_stage2_branch_graph(overall, path)
+    paths["Pooled scores with parallel Stage 2 ingredient branches"] = path
+
+    for language_set in language_order:
+        language_name = LANGUAGE_NAMES.get(language_set, language_set)
+        language_scores = (plot_df[plot_df["language_set"] == language_set]
+                           .groupby("checkpoint_id", observed=False)["score"].mean()
+                           .reindex(plot_order))
+        path = output_dir / f"average_score_stage2_ingredient_branches_{language_set}.png"
+        plot_stage2_branch_graph(language_scores, path, language_name=language_name)
+        paths[f"{language_name} scores with parallel Stage 2 ingredient branches"] = path
 
     return paths
 
@@ -341,7 +457,15 @@ def append_markdown(markdown_path: Path, run_id: str, input_path: Path, config_p
     ]
     for title, image_path in figure_paths.items():
         relative_path = Path(os.path.relpath(image_path, start=markdown_path.parent)).as_posix()
-        content.extend([f"#### {title}", "", f"![{title}]({relative_path})", ""])
+        content.extend([f"#### {title}", ""])
+        if "with parallel Stage 2 ingredient branches" in title:
+            scope = ("pools scores across all four languages" if title.startswith("Pooled")
+                     else f"shows scores for {title.split(' scores', 1)[0]} only")
+            content.extend([
+                f"This graph {scope}. The four ingredient branches share one x-axis category and converge on the unresolved `stage2_main_average_candidate`; the convergence represents the requested visualization, not confirmation that the published artifact is the official average.",
+                "",
+            ])
+        content.extend([f"![{title}]({relative_path})", ""])
     with markdown_path.open("a", encoding="utf-8") as f:
         f.write("\n".join(content))
 
