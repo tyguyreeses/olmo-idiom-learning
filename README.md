@@ -12,7 +12,7 @@ The main question is when idiom comprehension becomes reliable during training. 
 - **Active data:** 200 MIDAS idioms—50 each in English, Arabic, Korean, and Chinese.
 - **Checkpoint coverage:** 11 evaluation labels and 2,200 ratings (11 per idiom).
 - **Evaluation:** Reference-free scoring with `gpt-4o-mini`. One API call scores all checkpoint explanations for an idiom. The judge sees the idiom and its source language, but not the supplied reference definition. Scores are 0–10; ranks are derived from scores.
-- **Completed evaluation:** `outputs/idiom_evaluations_reference_free.jsonl` is the source of truth for the analysis.
+- **Completed score-based evaluation:** `outputs/score_based/idiom_evaluations_reference_free.jsonl` is the source of truth for score-based analysis. Rank-based evaluations are kept separately under `outputs/rank_based/`.
 - **PETCI:** The normalizer and sampling utilities support PETCI, but it is not part of this completed evaluation.
 
 ## Checkpoint relationships
@@ -70,7 +70,7 @@ This writes `outputs/idiom_results_merged.jsonl` and `.csv`. The completed refer
 ```bash
 python scripts/evaluate_idiom_outputs.py \
   --input outputs/idiom_results_merged.jsonl \
-  --output outputs/idiom_evaluations_reference_free.jsonl \
+  --output outputs/score_based/idiom_evaluations_reference_free.jsonl \
   --model gpt-4o-mini
 ```
 
@@ -82,7 +82,7 @@ Completed idioms in the output are skipped. Keep different evaluation modes or j
 python main.py --no-show
 ```
 
-The analyzer validates the evaluation JSONL, reports coverage and descriptive statistics, creates plots under `outputs/idiom_analysis/figures/`, and appends a section with tables and embedded figures to `outputs/idiom_analysis/results.md`. Plot filenames are fixed and overwritten on each run; the Markdown report has no run IDs. Omit `--no-show` to display plots interactively.
+The analyzer validates the score-based evaluation JSONL, reports coverage and descriptive statistics, creates plots under `outputs/score_based/analysis/figures/`, and appends a section with tables and embedded figures to `outputs/score_based/analysis/results.md`. Plot filenames are fixed and overwritten on each run; the Markdown report has no run IDs. Omit `--no-show` to display plots interactively.
 
 The 14 plots include pooled and language-specific checkpoint comparisons, a language score comparison, an idiom-level score distribution, regular checkpoint progression plots, and pooled and per-language Stage 2 branch graphs. Language colors are **blue** (English), **orange** (Arabic), **green** (Korean), and **red** (Chinese); branch-graph colors identify ingredients instead.
 
@@ -90,7 +90,7 @@ The 14 plots include pooled and language-specific checkpoint comparisons, a lang
 
 - The idiom language and the requested explanation language are distinct fields in the normalized data; this matters especially for PETCI's Chinese-idiom-to-English task.
 - Reference definitions are retained in the evaluation records for later analysis, but are withheld from the reference-free judge.
-- The judge returns structured scores without rationales. Rankings are derived from those scores.
+- The score-based judge returns structured scores without rationales; its derived ranks are separate from the rank-only evaluations. Rank-only results use a unique 1–11 ordering and are stored under `outputs/rank_based/`.
 - Pooled scores are descriptive and can combine language differences with checkpoint differences. Language-specific comparisons are the primary interpretation.
 - The checkpoint YAML—not alphabetical order—sets the checkpoint order in plots.
 
@@ -104,7 +104,9 @@ The 14 plots include pooled and language-specific checkpoint comparisons, a lang
 | `jobs/idiom_array_13b.sbatch` | Slurm array for generation |
 | `scripts/merge_idiom_results.py` | Generation-output validation and merge |
 | `scripts/evaluate_idiom_outputs.py` | Resumable reference-free scoring |
-| `main.py` | Evaluation validation, statistics, and plots |
-| `outputs/idiom_evaluations_reference_free.jsonl` | Completed scoring data |
-| `outputs/idiom_analysis/results.md` | Statistical summary and embedded plots |
+| `scripts/evaluate_idiom_rankings.py` | Resumable reference-free or reference-based unique rankings |
+| `main.py` | Score-based evaluation validation, statistics, and plots |
+| `outputs/score_based/idiom_evaluations_reference_free.jsonl` | Completed score-based evaluation data |
+| `outputs/score_based/analysis/results.md` | Score-based statistical summary and embedded plots |
+| `outputs/rank_based/` | Separate rank-only evaluation files |
 | `reports/olmo2_13b_checkpoint_verification.md` | Checkpoint verification notes |

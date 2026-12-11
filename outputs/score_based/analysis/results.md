@@ -4,7 +4,7 @@
 
 ## Evaluation analysis
 
-- Input: `/Users/tylerreese/Desktop/CS479/olmo-idiom-learning/outputs/idiom_evaluations_reference_free.jsonl`  
+- Input: `/Users/tylerreese/Desktop/CS479/olmo-idiom-learning/outputs/score_based/idiom_evaluations_reference_free.jsonl`  
 - Checkpoint order: `/Users/tylerreese/Desktop/CS479/olmo-idiom-learning/configs/checkpoints_olmo2_13b.yaml` (configuration order, not alphabetical)  
 - Evaluation mode: `reference_free`; judge: `gpt-4o-mini`  
 - Coverage: 200 idioms, 2,200 ratings, 11 checkpoints, 4 languages.  

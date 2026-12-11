@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = PROJECT_ROOT / "outputs/idiom_results_merged.jsonl"
-DEFAULT_OUTPUT = PROJECT_ROOT / "outputs/idiom_evaluations_reference_free.jsonl"
+DEFAULT_OUTPUT = PROJECT_ROOT / "outputs/score_based/idiom_evaluations_reference_free.jsonl"
 EVALUATION_MODE = "reference_free"
 LANGUAGE_SET_ORDER = ("midas_en", "midas_ar", "midas_ko", "midas_zh")
 SOURCE_LANGUAGES = {

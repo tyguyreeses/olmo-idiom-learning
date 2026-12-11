@@ -13,9 +13,9 @@ import pandas as pd
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-DEFAULT_INPUT = PROJECT_ROOT / "outputs/idiom_evaluations_reference_free.jsonl"
+DEFAULT_INPUT = PROJECT_ROOT / "outputs/score_based/idiom_evaluations_reference_free.jsonl"
 DEFAULT_CONFIG = PROJECT_ROOT / "configs/checkpoints_olmo2_13b.yaml"
-DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "outputs/idiom_analysis"
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "outputs/score_based/analysis"
 ENGLISH = "blue"
 ARABIC = "orange"
 KOREAN = "green"
