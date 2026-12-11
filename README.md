@@ -106,14 +106,14 @@ The 14 plots include pooled and language-specific checkpoint comparisons, a lang
 
 | Path | Purpose |
 |---|---|
-| `normalize_datasets.py`, `sample.py` | Dataset normalization and reproducible sampling |
+| `scripts/normalize_datasets.py`, `scripts/sample.py` | Dataset normalization and reproducible sampling |
 | `configs/checkpoints_olmo2_13b.yaml` | Checkpoint inventory, revisions, eligibility, and order |
 | `scripts/run_idiom_batch.py` | Checkpoint explanation generation |
 | `jobs/idiom_array_13b.sbatch` | Slurm array for generation |
 | `scripts/merge_idiom_results.py` | Generation-output validation and merge |
 | `scripts/evaluate_idiom_outputs.py` | Resumable reference-free scoring |
 | `scripts/evaluate_idiom_rankings.py` | Resumable reference-free or reference-based unique rankings |
-| `main.py` | Score- and rank-based evaluation validation, statistics, and plots |
+| `scripts/generate_graphs.py` | Score- and rank-based evaluation validation, statistics, and plots |
 | `outputs/score_based/idiom_evaluations_reference_free.jsonl` | Completed score-based evaluation data |
 | `outputs/score_based/analysis/results.md` | Score-based statistical summary and embedded plots |
 | `outputs/rank_based/` | Separate rank-only evaluation files |
