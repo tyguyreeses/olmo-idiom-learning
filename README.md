@@ -82,7 +82,15 @@ Completed idioms in the output are skipped. Keep different evaluation modes or j
 python main.py --no-show
 ```
 
-The analyzer validates the score-based evaluation JSONL, reports coverage and descriptive statistics, creates plots under `outputs/score_based/analysis/figures/`, and appends a section with tables and embedded figures to `outputs/score_based/analysis/results.md`. Plot filenames are fixed and overwritten on each run; the Markdown report has no run IDs. Omit `--no-show` to display plots interactively.
+The analyzer validates the score-based evaluation JSONL, reports coverage and descriptive statistics, creates plots under `outputs/score_based/analysis/figures/`, and writes tables and embedded figures to `outputs/score_based/analysis/results.md`. Plot filenames and the report are overwritten on each run. Omit `--no-show` to display plots interactively.
+
+To create the same plot types using mean ranks for both ranking modes, run:
+
+```bash
+python main.py --measure rank --ranking-mode both --no-show
+```
+
+Reference-free and reference-based ranking reports and figures are kept separately under `outputs/rank_based/analysis/reference_free/` and `outputs/rank_based/analysis/reference_based/`. Rank 1 is best; lower mean rank is better. Because every idiom receives a complete 1–11 ranking, some all-checkpoint aggregates are fixed by construction and should not be interpreted as language performance differences.
 
 The 14 plots include pooled and language-specific checkpoint comparisons, a language score comparison, an idiom-level score distribution, regular checkpoint progression plots, and pooled and per-language Stage 2 branch graphs. Language colors are **blue** (English), **orange** (Arabic), **green** (Korean), and **red** (Chinese); branch-graph colors identify ingredients instead.
 
@@ -105,7 +113,7 @@ The 14 plots include pooled and language-specific checkpoint comparisons, a lang
 | `scripts/merge_idiom_results.py` | Generation-output validation and merge |
 | `scripts/evaluate_idiom_outputs.py` | Resumable reference-free scoring |
 | `scripts/evaluate_idiom_rankings.py` | Resumable reference-free or reference-based unique rankings |
-| `main.py` | Score-based evaluation validation, statistics, and plots |
+| `main.py` | Score- and rank-based evaluation validation, statistics, and plots |
 | `outputs/score_based/idiom_evaluations_reference_free.jsonl` | Completed score-based evaluation data |
 | `outputs/score_based/analysis/results.md` | Score-based statistical summary and embedded plots |
 | `outputs/rank_based/` | Separate rank-only evaluation files |

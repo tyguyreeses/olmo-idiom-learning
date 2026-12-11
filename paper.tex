@@ -11,6 +11,7 @@
 \usepackage{booktabs}
 \usepackage{float}
 \usepackage{subcaption}
+\usepackage{placeins}
 
 \title{When Do Language Models Learn Idioms? A Multilingual Checkpoint Study}
 \author{Anonymous Author}
@@ -19,26 +20,26 @@
 \maketitle
 
 \begin{abstract}
-This study investigates when large language models learn idiomatic expressions. It evaluates explanations for the same idioms across OLMo-2 13B checkpoints in four languages, using a reference-free language-model judge. Scores increase from early pretraining to later training stages, although the results do not establish a single point at which idioms are learned and patterns vary by language. The study contributes a reproducible, resumable evaluation pipeline and checkpoint-aware analysis of multilingual idiom comprehension.
+This study examines how idiom explanations change across OLMo-2 13B checkpoints in Arabic, English, Korean, and Chinese. It evaluates 200 idioms at 11 checkpoint labels using both 0--10 language-model scores and direct rankings, with rankings produced in reference-free and reference-based conditions. Early pretraining checkpoints receive worse (higher) mean ranks than later checkpoints. The checkpoint-level ranking pattern is highly similar across reference conditions, although individual candidate rankings differ. These descriptive results do not establish a single point at which idioms are learned or isolate the causal effect of a training stage. The study contributes a resumable evaluation pipeline and a checkpoint-aware analysis of multilingual idiom explanation.
 \end{abstract}
 
 \section{Introduction}
 
-Machine translation (MT) must convey intended meaning across languages rather than simply replace words with their dictionary equivalents. Idioms make this difficult because their conventional meanings are often not compositionally predictable from their literal meanings. A literal rendering can be grammatically fluent yet communicate the wrong idea, which is why idiom understanding is relevant to translation quality and to broader multilingual language understanding. Although the present study evaluates explanations rather than translated sentences, both tasks require a model to identify an expression's conventional, non-literal meaning. Work on idioms has long emphasized the gap between literal form and conventional interpretation \citep{kovecses1996idioms}; this study asks how that capability changes over a model's training trajectory.
+Machine translation (MT) must convey intended meaning across languages rather than simply replace words with their dictionary equivalents. Idioms make this difficult because their conventional meanings are often not compositionally predictable from their literal meanings. A literal rendering can be grammatically fluent yet communicate the wrong idea, which is why idiom understanding is relevant to translation quality of idiomatic and other non-literal expressions. This study deals less with translation and more with how and at what point in their training Large Language Models (LLMs) learn the meaning of idioms. Work on idioms has long emphasized the gap between literal form and conventional interpretation \citep{kovecses1996idioms}; this study asks how that capability changes over a model's training trajectory.
 
-Understanding at what point in their training that LLMs learn idiomatic expressions will inform when it will understand other non-literal communication. The hypothesis is that idiom explanation quality improves with additional training, eventually with diminishing returns, but the point and extent of improvement may differ across languages and training stages. The study takes 10 checkpoints from various stages of the OLMo-2 13B model's training and uses them to evaluate the meaning of identical idioms across the four langauges with the help of Brigham Young University's supercomputer. Its objectives are to describe changes across checkpoints, assess language-specific patterns, and identify whether the evidence supports a single learning threshold. Section~\ref{sec:related} reviews relevant work; Sections~\ref{sec:data}--\ref{sec:results} describe the data, method, experiments, and results; the final sections discuss conclusions, future work, and reflection.
+Identifying when a model explains idioms reliably may help characterize its broader ability to handle non-literal language. This study hypothesizes that explanation quality improves across training, while allowing that gains may differ by language and training stage. It evaluates 200 idioms at 11 OLMo-2 13B checkpoint labels spanning pretraining, Stage 2 mid-training, and post-training. Two labels share a model revision, so the inventory represents 10 distinct revisions. The analysis describes score and ranking patterns across checkpoints and languages; it does not treat the observed trajectory as a controlled causal comparison. Section~\ref{sec:related} reviews related work; Sections~\ref{sec:data}--\ref{sec:results} present the dataset, methodology, and results; the final sections discuss limitations, future work, and reflection.
 
 \section{Related Work}\label{sec:related}
 
-Idioms challenge systems that rely on literal composition. Cognitive-semantic accounts describe idioms as conventional expressions whose meanings are not always reducible to the meanings of their parts \citep{kovecses1996idioms}. Recent work applies prompting directly to idiom translation. Castaldo and Monti report that prompting can improve idiom translation and that few-shot examples produce a consistent, though marginal, gain \citep{castaldo2024prompting}. The present study differs by tracking explanations across checkpoints rather than comparing prompt variants on translation output, but their findings on what makes a prompt effective are built upon here.
+Idioms challenge systems that rely on literal composition. Cognitive-semantic accounts describe idioms as conventional expressions whose meanings are not always reducible to the meanings of their parts \citep{kovecses1996idioms}. Recent work applies prompting directly to idiom translation. Castaldo and Monti report that prompting can improve idiom translation and that few-shot examples produce a consistent, though marginal, gain \citep{castaldo2024prompting}. The present study addresses a different question: how explanation quality varies across checkpoints under a fixed prompt, rather than how prompt variants affect translation output.
 
-Donthi et al. explore fine-tuning LLMs for idiom translation and report that reference-based idiom data is more effective than LLM-generated idiom data \citep{donthi2025improving}. This project does not fine-tune a model; instead, it compares existing OLMo-2 13B checkpoints under a fixed prompt. Their findings motivate future controlled work that tests idiom-specific training data against the checkpoint trajectory studied here.
+Donthi et al. explore fine-tuning LLMs for idiom translation and report that reference-based idiom data is more effective than LLM-generated idiom data \citep{donthi2025improving}. This study does not fine-tune a model; it compares existing OLMo-2 13B checkpoints under a fixed prompt. Their findings motivate future controlled comparisons of idiom-specific training data, which the present observational checkpoint study does not provide.
 
-Evaluation is another central challenge. Yang et al. introduce IdiomEval for Chinese idiom translation and argue that commonly used scoring methods can be inaccurate \citep{yang2025evaluating}. Although this project does not use their exact framework validated with human evaluations, it takes into account that LLMs cannot produce an accurate and consistent scoring system, and need greater structure. Section ~\ref{sec:methodology} explores this in more detail.
+Evaluation is another challenge. Yang et al. introduce IdiomEval for Chinese idiom translation and discuss limitations of common automatic scoring methods \citep{yang2025evaluating}. This study doesn't explicitly use their framework, but it is referenced in the prompts used in the experiments. Section~\ref{sec:methodology} explains this in more detail.
 
 \section{Dataset}\label{sec:data}
 
-The project normalizes idiom resources provided in the MIDAS dataset. MIDAS contains idioms and meaning descriptions in Arabic, English, Korean, and Chinese. The project normalizer maps records into a common JSONL schema, retains source metadata, trims surrounding whitespace, and applies Unicode NFC normalization. It records malformed or incomplete entries rather than silently dropping them. Exact duplicate idiom/reference pairs are annotated in metadata; duplicate pairs are excluded from sampling to avoid counting them twice.
+The project normalizes idiom resources provided in the MIDAS dataset. MIDAS contains idioms and meaning descriptions in Arabic, English, Korean, and Chinese. The project normalizer maps records into a common JSONL schema, retains source metadata, trims surrounding whitespace, and applies Unicode NFC normalization. It records malformed or incomplete entries rather than silently dropping them, and exact duplicate idiom/reference pairs are annotated in metadata. Duplicate pairs are excluded from sampling to avoid counting them twice.
 
 \begin{table}[H]
 \centering
@@ -57,83 +58,156 @@ MIDAS & 11,851 & 50 & Chinese \\
 \label{tab:data}
 \end{table}
 
-A reproducible sample of 50 idioms per MIDAS language was selected with seed 479, for 200 unique idioms total. Every selected idiom was presented to every checkpoint, yielding 2,200 generated explanations and subsequent ratings. PETCI is not included in the current experiment, so results should not be generalized to Chinese-to-English idiom explanation. The supplied dataset files are local project inputs; a formal publication citation for each dataset should be added when its source metadata is available.
+A reproducible sample of 50 idioms per MIDAS language was selected with seed 479, for 200 unique idioms total. Every selected idiom was presented to all 11 checkpoint labels, yielding 2,200 explanations. The explanations were evaluated once with the score-based procedure and in each of the two direct-ranking conditions.
 
 \section{Methodology}\label{sec:methodology}
 
-\paragraph{Generation system.} The system loads each eligible OLMo-2 13B checkpoint from the immutable revision recorded in the project manifest. For an idiom record, the input is the idiom string and its target language. The prompt is "Explain the meaning of this idiom in \textit{<target language>}: \textit{<idiom>}." The requested target language is the idiom's language from the MIDAS dataset. Some experimentation was done to find the optimal prompt is outlined in Section ~\ref{sec:experiments}. The model generates at most 100 new tokens to prevent infinite repetition in model output. The output is stored with the idiom ID, prompt, checkpoint label, revision, and training-stage metadata in JSONL, and the same sample, prompt, and decoding settings are used across checkpoints.
+\paragraph{Initial checkpoint comparison.} Because it was reasoned that understanding idiomatic expressions was chiefly a matter of whether or not the model had ingested the idiom along with an explanation in its training data, the first experiment dealt with 9 checkpoints across stage 1 (pretraining) of both the OLMo-2 7B and 13B models training. The hypothesis was that once the explanation was ingested, the model would provide a much more coherent explanation of the idiom. This was proven incorrect, as the final checkpoint of even the 13B parameter model struggled to follow the instruction given in the prompt to provide an explanation, and usually spouted off gibberish. That was when the focus of the experiment shifted to just the 13B parameter model and pulling checkpoints from across the entire training process.
 
-\paragraph{Reference-free judge.} A second stage groups the 10 generated explanations for each idiom. It sends the idiom, source language, and candidate explanations to GPT-4o-mini in one API call with the candidates assigned anonymous labels in randomized order. The dataset reference explanation is deliberately withheld because it was found to be misleading correct interpretations of the idiom, as per human evaluation. The judge is instructed to evaluate conventional meaning, semantic accuracy, coverage, and understandability to mirror the IdiomEval framework discussed earlier\citep{yang2025evaluating} to allow legitimate alternate meanings and not to reward candidate language, verbosity, or length. A structured response assigns each candidate an integer score from 0 to 10, comparing each explanation with the other explanations generated for the same idiom across several models. The evaluator validates that each label receives exactly one score, and derives ranks from their scores, with equal scores receiving equal ranks.
 
-\paragraph{Analysis.} The analysis script validates the evaluation records, computes descriptive means, medians, and standard deviations, and creates checkpoint- and language-level plots. Language-specific summaries are emphasized because a judge may use different score ranges across languages, but the focus remains on Stage 2 ingredient runs are represented as parallel branches; a label sharing a revision with the unresolved average-model candidate is retained in numeric tables but excluded from plots to avoid duplicated graphical evidence.
+\paragraph{Generation system.} The system loads 11 OLMo-2 13B checkpoints  across pre-training, post-training, and fine-tuning. For each MIDAS idiom, the prompt asks the model to explain the idiom in the idiom's language. The same 200 sampled idioms, prompt, and generation settings are used across checkpoint labels; generation is limited to 100 new tokens. Outputs are stored with idiom and checkpoint metadata.
+
+\paragraph{Score-based evaluation.} For each idiom, GPT-4o-mini receives all 11 checkpoint explanations together in a single call. Candidate labels are randomized and anonymous. In the reference-free run, the judge sees the idiom and source language but not the dataset reference explanation. It scores conventional-meaning accuracy, coverage, and understandability on a 0--10 scale, and is instructed not to reward language choice or verbosity. Ranks derived from these scores may contain ties; they are distinct from the direct rankings described below. The supplied references were withheld because when included, it would negatively affect scores for idioms that had multiple acceptable meanings according to human evaluation.
+
+\paragraph{Direct-ranking evaluation.} A separate evaluation asks the judge to order all 11 explanations for an idiom, assigning every candidate a unique rank from 1 (best) to 11 (worst). It uses the same semantic-quality criteria and presents candidates in randomized order. Two conditions were evaluated: reference-free, in which the judge sees no supplied explanation, and reference-based, in which it also sees the dataset reference as a semantic guide. Each condition makes one API call per idiom. Mean rank is calculated separately for each checkpoint across idioms; lower mean rank indicates better relative performance.
+
+\paragraph{Analysis and limitations.} The analysis validates complete checkpoint coverage and rank uniqueness, then reports descriptive means, medians, and standard deviations and produces checkpoint- and language-level plots. No significance tests or human ratings are available. Language-specific checkpoint comparisons are emphasized because judge calibration may vary across languages. Stage 2 ingredient runs are parallel branches, not a single sequential trajectory. Two checkpoint labels share a revision; both remain in tables, while the duplicate alias is omitted from plots.
 
 \section{Experiments}\label{sec:experiments}
 
-\paragraph{Initial checkpoint comparison.} Because it was reasoned that understanding idiomatic expressions was chiefly a matter of whether or not the model had ingested the idiom along with an explanation in its training data, the first experiment dealt with 9 checkpoints across stage 1 (pretraining) of both the OLMo-2 7B and 13B models training. The hypothesis was that once the explanation was ingested, the model would provide a much more coherent explanation of the idiom. This was proven incorrect, as even the final checkpoint of even the 13B parameter model struggled to follow the instruction given in the prompt to provide an explanation, and usually spouted off gibberish. That was when the focus of the experiment shifted to just the 13B parameter model, and pulling checkpoints from across the entire training process.
-
-\paragraph{Ranking by LLM's score.} The initial completed experiment consisted of 10 checkpoints across the training of OLMo-2 13B: 2 in pretraining, 4 parallel 'ingredient' training stages, their average, three fine-tuning stages. The system collected each explanation generated by these 10 checkpoints and asked the LLM to score them 0--10, taking into account the various categories in that one paper (replace with actual categories of IdiomEval). This experiment highlighted the shortcomings of LLMs used as scorers also pointed out in that paper, and the output is thus somewhat unreliable because the model isn't maintaining a consistent baseline across different API calls. Also include something about how including the reference idiom translation really lowered the scores when there were two different meanings of the idiom and the OLMo models picked the other one, since this showcases the inability for the llm to have a solid baseline.
-
-\paragraph[Scoring by LLM's rank.] To address this, the next experiment prompted the LLM to rank the explanations in order from best to worst, taking into account each of the same categories of IdiomEval. This eliminates the concern for the LLM not having a baseline for its scoring, but it is limited in its ability to show idioms that weren't explained well at all or where all of them were explained well. This test was repeated with the reference idiom translation included and excluded, with very little change in the results (correct if this is wrong and update with actual findings if needed.)
-
-\paragraph{Evaluation measures.} The primary outcome is the judge's rank of the checkpoint idiom explanations, which is based on the quality of the surrounding output and the evaluation model's own understanding of the idiom, from which the scores are derived. Initially, the reference explanation was included in the judge's prompt, but it often had the effect of reducing the scores given to entirely accurate explanations of the idiom.  Limited human ratings were collected, so the study cannot report human--judge agreement or whether human raters select the same checkpoint. No significance tests are reported; the current tables and figures are descriptive.
+An exploratory pilot compared Stage 1 checkpoints from OLMo-2 7B and 13B. The current study narrowed its scope to OLMo-2 13B and sampled checkpoints across pretraining, Stage 2, and post-training. The pilot motivated this broader checkpoint comparison, but its outputs are not included in the quantitative results reported here. The completed study uses the score-based and direct-ranking procedures described in Section~\ref{sec:methodology}; all reported comparisons are descriptive.
 
 \section{Results and Discussion}\label{sec:results}
 
-Table~\ref{tab:means} shows pooled mean scores. Scores rise from 1.31 at the 2.5T-token Stage 1 checkpoint to 3.46 at the 5.001T-token endpoint. Stage 2 ingredient endpoints range from 4.60 to 5.35. SFT, DPO, and RLVR Instruct have higher pooled means; DPO is highest at 7.72, narrowly ahead of RLVR Instruct at 7.67. These results support the broad hypothesis that explanation quality is stronger at later sampled stages, but they do not locate a precise point at which idioms are learned. No satisfactory score threshold or point of diminishing returns was identifiable in the results.
+\subsection{Score-based evaluation}
 
-The results partly match the hypothesis: later post-training checkpoints score higher on average than early pretraining checkpoints. They do not establish whether improvement is caused by a particular training stage, because there is no controlled intervention that changes only one training factor, and checkpoint spacing is sparse. The Stage 2 scores also vary by ingredient, and the proposed average-model candidate remains identity-uncertain. Fluent text can still be irrelevant or incomplete, so the current results complement, rather than replace, human evaluation metrics.
+Table~\ref{tab:means} reports mean scores from the reference-free scoring run. Means rise from 1.31 at the 2.5T-token Stage 1 checkpoint to 3.46 at the 5.001T-token endpoint. The Stage 2 ingredient endpoints range from 4.60 to 5.35. The post-training checkpoints score higher on average: DPO is highest at 7.72, followed by RLVR Instruct at 7.67 and SFT at 6.70. Figure~\ref{fig:score_progression} shows checkpoint patterns by language and the parallel Stage 2 branches; Figure~\ref{fig:score_distribution} shows the distribution of idiom-level average scores. These descriptive results indicate higher judge scores at later sampled stages, but do not identify a learning threshold or establish that a particular training stage caused the differences. The ingredient runs also vary, and the identity of the average-model candidate remains unresolved.
 
-\begin{table*}[t]
+\begin{table}[!t]
 \centering
 \small
-\begin{tabular}{lr|lr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.70\columnwidth}r}
 \toprule
-Checkpoint & Mean & Checkpoint & Mean \\
+Checkpoint & Mean score \\
 \midrule
-stage1\_mid\_2500B & 1.310 & stage2\_ingredient3\_endpoint & 4.945 \\
-stage1\_endpoint\_5001B & 3.460 & stage2\_ingredient4\_endpoint & 4.595 \\
-stage2\_ingredient1\_endpoint & 5.350 & stage2\_main\_average\_candidate & 5.750 \\
-stage2\_ingredient2\_endpoint & 5.150 & stage2\_ingredient2\_step4000\_ref & 5.755 \\
-sft\_final & 6.700 & dpo\_final & 7.715 \\
-\multicolumn{2}{c|}{} & rlvr\_instruct\_final & 7.665 \\
+Stage 1 mid (2.5T) & 1.310 \\
+Stage 1 endpoint (5.0T) & 3.460 \\
+Stage 2 ingredient 1 & 5.350 \\
+Stage 2 ingredient 2 & 5.150 \\
+Stage 2 ingredient 3 & 4.945 \\
+Stage 2 ingredient 4 & 4.595 \\
+Stage 2 average candidate & 5.750 \\
+Ingredient 2, step 4T$^*$ & 5.755 \\
+SFT final & 6.700 \\
+DPO final & 7.715 \\
+RLVR Instruct & 7.665 \\
 \bottomrule
 \end{tabular}
-\caption{Pooled mean judge score by checkpoint across 200 idioms. The two labels sharing a revision remain separate in the table; the ingredient-2 step-4000 label is excluded from plots.}
+\caption{Mean reference-free judge score across 200 idioms. Checkpoint names are abbreviated for column width; $^*$ marks the ingredient-2 step-4000 label, which shares a revision with the average candidate. Both labels are retained here, while the duplicate alias is omitted from plots.}
 \label{tab:means}
-\end{table*}
+\end{table}
 
-\begin{figure*}[t]
+\begin{figure}[!t]
     \centering
-
-    \begin{subfigure}{\textwidth}
-        \centering
-        \includegraphics[width=1.0\textwidth]{figures/average_score_progression_by_language.png}
-        \caption{Manifest order is used for visualization; parallel Stage 2 branches are not sequential steps.}
-        \label{fig:progression_by_language}
-    \end{subfigure}
-
-    \vspace{0.5em}
-
-    \begin{subfigure}{\textwidth}
-        \centering
-        \includegraphics[width=1.0\textwidth]{figures/average_score_stage2_ingredient_branches_all_languages.png}
-        \caption{Stage 2 branches are shown as parallel stages.}
-        \label{fig:overall_progression}
-    \end{subfigure}
-
-    \caption{Mean score by checkpoint and language.}
+    \includegraphics[width=\columnwidth]{useful_figures/score_checkpoint_trends_column.png}
+    \caption{Reference-free mean score by checkpoint and language. Checkpoint order follows the manifest; Stage 2 ingredient runs are parallel branches, not a single trajectory.}
     \label{fig:score_progression}
-\end{figure*}
+\end{figure}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{useful_figures/idiom_score_distribution_column.png}
+    \caption{Distribution of per-idiom mean scores across the non-aliased checkpoints, by language.}
+    \label{fig:score_distribution}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Direct-ranking evaluation}
+
+Table~\ref{tab:ranks} reports mean checkpoint ranks across the 200 idioms for both reference conditions; rank 1 is best. In the reference-free condition, RLVR Instruct has the lowest mean rank (3.205), followed by DPO (3.385). With the supplied reference, DPO ranks first (3.375), closely followed by RLVR Instruct (3.480). The early Stage 1 checkpoints have substantially higher (worse) mean ranks in both conditions: the 2.5T checkpoint has mean ranks of 9.625 and 9.610, and the 5.001T endpoint has mean ranks of 7.810 and 7.650, respectively. Language-specific patterns vary, so these pooled summaries should be read alongside the language-specific trajectories in Figure~\ref{fig:rank_progression}.
+
+At the checkpoint-mean level, the reference-free and reference-based results are highly correlated (Spearman $\rho \approx .996$); their mean ranks differ by at most 0.275 rank positions for any checkpoint. At the individual candidate level, agreement is lower: paired ranks have Spearman $\rho \approx .71$, with identical ranks for about 29\% of candidates and differences of at most one position for about 59\%. Thus, the broad checkpoint pattern is similar across reference conditions, while the reference changes some idiom-level comparisons. These are descriptive comparisons; no significance tests were conducted.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.56\columnwidth}rr}
+\toprule
+Checkpoint & Ref.-free & Ref.-based \\
+\midrule
+Stage 1 (2.5T) & 9.625 & 9.610 \\
+Stage 1 endpoint & 7.810 & 7.650 \\
+Ingredient 1 endpoint & 5.950 & 6.075 \\
+Ingredient 2 endpoint & 6.365 & 6.155 \\
+Ingredient 3 endpoint & 6.610 & 6.680 \\
+Ingredient 4 endpoint & 6.610 & 6.535 \\
+Average candidate & 5.935 & 6.040 \\
+Ingredient 2, step 4T$^*$ & 6.035 & 6.185 \\
+SFT final & 4.470 & 4.215 \\
+DPO final & 3.385 & 3.375 \\
+RLVR Instruct & 3.205 & 3.480 \\
+\bottomrule
+\end{tabular}
+\caption{Mean direct rank by checkpoint across 200 idioms. Rank 1 is best; lower mean rank is better. Checkpoint labels are abbreviated for column width; $^*$ marks the label that shares a revision with the average candidate.}
+\label{tab:ranks}
+\end{table}
+
+\FloatBarrier
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{useful_figures/rank_mode_comparison_column.png}
+    \caption{Mean checkpoint rank in the reference-free and reference-based conditions, pooled across languages. Rank 1 is best; lower is better.}
+    \label{fig:rank_progression}
+\end{figure}
+
+\FloatBarrier
 
 \section{Conclusion and Future Work}
 
-This study asked when large language models learn idiomatic expressions and found that among the sampled OLMo-2 13B checkpoints, the results show that the strongest mean performance appears in post-training, rather than during initial data ingestion. This indicates that fine-tuning behavior to better follow instructions had a greater effect on explanation quality than ingesting the data by itself because the model was better equipped to use the information it already knew. Because of this, the evidence does not identify a threshold where the model has "learned" the idioms' meaning.
+Across the sampled OLMo-2 13B checkpoints, both score-based evaluation and direct rankings place early Stage 1 checkpoints below the later sampled checkpoints on average. The exact top checkpoint depends on the evaluation condition: DPO has the highest mean score and the best mean rank with the supplied reference, while RLVR Instruct has the best mean rank without the reference. The close checkpoint-level ranking patterns across reference conditions suggest that the broad trajectory is not driven solely by including the reference, although individual idiom-level rankings do change. These observational results do not identify when a model has learned an idiom, establish a threshold, or isolate the causal contribution of post-training.
 
-Future work should collect more extensive human ratings to verify the current findings. It would also be beneficial to take various checkpoints from the pretraining stage and put them through the most helpful post-training stages to isolate differing quantities of data ingestion from fine-tuning techniques.
+Future work should compare judge outputs with systematic human ratings, investigate ambiguous or alternate idiom senses, and evaluate more checkpoints within controlled training comparisons. Additional languages and idiom resources, including PETCI, would help determine how far the present patterns generalize.
 
-\section{Reflection}
+\section{Personal reflection}
 
-more personal thoughts about how this helped me be a desciple of jesus christ (LDS) and what I learned in general from this expeirence. how did it improve my character, etc.
+This project enabled me to gain a greater appreciation for how LLMs are trained and fine-tuned. Although this project did not necessarily utilize the principles of machine translation learned over the course of the semester, looking forward to this final project in every lecture encouraged me to retain and apply the concepts we learned in class. My findings show that it is how the model the fine-tuned that matters most when it comes to interpreting non-literal communication, and that could be utilized when training models for lower resource languages to build the Kingdom of God. It is energizing to be a small part of this great work of developing machine translation capabilities to fulfill the prophecies that God speaks to each of His children in their own tongue. I look forward to the personal machine learning- and LLM-based projects I have been enabled by this class to accomplish in the future.
 
+\FloatBarrier
 \bibliography{references}
+
+\appendix
+\section{Supplementary Figures}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{useful_figures/score_progression_by_language_appendix.png}
+    \caption{Full-size reference-free mean-score trajectories by language. The manifest order includes parallel Stage 2 branches and should not be interpreted as a single continuous training path.}
+    \label{fig:app-score-language}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{useful_figures/score_stage2_branches_appendix.png}
+    \caption{Pooled score results with the Stage 2 ingredient checkpoints shown as parallel branches. Convergence on the average-model candidate is a visualization and does not resolve the artifact's identity.}
+    \label{fig:app-score-branches}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{useful_figures/rank_progression_reference_free_appendix.png}
+    \caption{Reference-free mean-rank trajectories by language. Rank 1 is best; lower values indicate better relative rankings.}
+    \label{fig:app-rank-free}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{useful_figures/rank_progression_reference_based_appendix.png}
+    \caption{Reference-based mean-rank trajectories by language. Rank 1 is best; lower values indicate better relative rankings.}
+    \label{fig:app-rank-based}
+\end{figure*}
+
 \end{document}
