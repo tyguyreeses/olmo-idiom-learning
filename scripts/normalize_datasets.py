@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Normalize the supplied MIDAS and PETCI JSON files to JSONL.
 
-Run from the repository root: python normalize_datasets.py
+Run from the repository root: python scripts/normalize_datasets.py
 Only writes under data/processed; source files are never modified.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data"
 OUTPUT = SOURCE / "processed"
 LANGUAGES = {

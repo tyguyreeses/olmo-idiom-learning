@@ -12,7 +12,7 @@ from typing import Any
 SAMPLE_SIZE_PER_COHORT = 300
 RANDOM_SEED = 479
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = ROOT / "data" / "processed"
 SAMPLE_DIR = PROCESSED_DIR / "samples"
 

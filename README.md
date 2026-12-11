@@ -11,8 +11,9 @@ The main question is when idiom comprehension becomes reliable during training. 
 - **Model:** OLMo-2 13B, with checkpoints listed in `configs/checkpoints_olmo2_13b.yaml`.
 - **Active data:** 200 MIDAS idioms—50 each in English, Arabic, Korean, and Chinese.
 - **Checkpoint coverage:** 11 evaluation labels and 2,200 ratings (11 per idiom).
-- **Evaluation:** Reference-free scoring with `gpt-4o-mini`. One API call scores all checkpoint explanations for an idiom. The judge sees the idiom and its source language, but not the supplied reference definition. Scores are 0–10; ranks are derived from scores.
-- **Completed score-based evaluation:** `outputs/score_based/idiom_evaluations_reference_free.jsonl` is the source of truth for score-based analysis. Rank-based evaluations are kept separately under `outputs/rank_based/`.
+- **Score-based evaluation:** Reference-free scoring with `gpt-4o-mini`; one API call scores all checkpoint explanations for an idiom. Scores are 0–10, and derived score ranks may tie.
+- **Direct-ranking evaluations:** Separate reference-free and reference-based runs rank all 11 candidates uniquely (rank 1 is best) in one API call per idiom and condition.
+- **Completed evaluations:** The score source is `outputs/score_based/idiom_evaluations_reference_free.jsonl`. The two ranking sources are under `outputs/rank_based/`; analysis outputs are stored separately by condition.
 - **PETCI:** The normalizer and sampling utilities support PETCI, but it is not part of this completed evaluation.
 
 ## Checkpoint relationships
@@ -28,7 +29,7 @@ The YAML manifest records immutable revisions and defines the plotting order. St
 Place the supplied MIDAS and PETCI source files in the expected `data/` locations, then run:
 
 ```bash
-python normalize_datasets.py
+python scripts/normalize_datasets.py
 ```
 
 The script writes normalized JSONL files, rejected-record details, and a summary under `data/processed/`. Source files are not modified. Text is trimmed and Unicode-normalized; invalid records are reported rather than silently discarded.
@@ -36,7 +37,7 @@ The script writes normalized JSONL files, rejected-record details, and a summary
 ### 2. Make reproducible samples
 
 ```bash
-python sample.py
+python scripts/sample.py
 ```
 
 This creates equally sized language/task cohorts under `data/processed/samples/` and records the seed and selected IDs in `summary.json`. The completed checkpoint batch used 50 idioms per MIDAS language with seed `479`.
@@ -76,10 +77,17 @@ python scripts/evaluate_idiom_outputs.py \
 
 Completed idioms in the output are skipped. Keep different evaluation modes or judge models in separate output files. Use `--language-set` to restrict a run and `--limit` for a small test; see the script's `--help` for all options.
 
+Direct rankings can be evaluated in either condition, with separate resumable outputs:
+
+```bash
+python scripts/evaluate_idiom_rankings.py --mode reference_free
+python scripts/evaluate_idiom_rankings.py --mode reference_based
+```
+
 ### 5. Analyze and visualize
 
 ```bash
-python main.py --no-show
+python scripts/generate_graphs.py --no-show
 ```
 
 The analyzer validates the score-based evaluation JSONL, reports coverage and descriptive statistics, creates plots under `outputs/score_based/analysis/figures/`, and writes tables and embedded figures to `outputs/score_based/analysis/results.md`. Plot filenames and the report are overwritten on each run. Omit `--no-show` to display plots interactively.
@@ -87,12 +95,27 @@ The analyzer validates the score-based evaluation JSONL, reports coverage and de
 To create the same plot types using mean ranks for both ranking modes, run:
 
 ```bash
-python main.py --measure rank --ranking-mode both --no-show
+python scripts/generate_graphs.py --measure rank --ranking-mode both --no-show
 ```
 
-Reference-free and reference-based ranking reports and figures are kept separately under `outputs/rank_based/analysis/reference_free/` and `outputs/rank_based/analysis/reference_based/`. Rank 1 is best; lower mean rank is better. Because every idiom receives a complete 1–11 ranking, some all-checkpoint aggregates are fixed by construction and should not be interpreted as language performance differences.
+Reference-free and reference-based ranking reports and figures are kept separately under `outputs/rank_based/analysis/reference_free/` and `outputs/rank_based/analysis/reference_based/`. Rank 1 is best; lower mean rank is better. Since each idiom receives a complete 1–11 ranking, averaging ranks over all checkpoints for an idiom always yields 6; those fixed aggregates are not informative language comparisons.
 
-The 14 plots include pooled and language-specific checkpoint comparisons, a language score comparison, an idiom-level score distribution, regular checkpoint progression plots, and pooled and per-language Stage 2 branch graphs. Language colors are **blue** (English), **orange** (Arabic), **green** (Korean), and **red** (Chinese); branch-graph colors identify ingredients instead.
+Each score or ranking analysis produces 14 plot types. Some rank plots are fixed by the complete-ranking design and should not be interpreted as performance differences. Language colors are **blue** (English), **orange** (Arabic), **green** (Korean), and **red** (Chinese); branch-graph colors identify ingredients instead.
+
+### 6. Prepare figures used in the paper
+
+After generating the score and ranking analyses, create compact main-text figures and copy the supplementary figures into `useful_figures/`:
+
+```bash
+python scripts/create_paper_figures.py
+```
+
+The script is optional for compiling the paper; `reports/paper.tex` uses the PNGs it creates. The Results section uses compact, single-column figures, while additional checkpoint and branch plots appear in the appendix. Compile from `reports/` so the bibliography and `../useful_figures/` image paths resolve correctly (ACL style files are also required), for example:
+
+```bash
+cd reports
+latexmk -pdf paper.tex
+```
 
 ## Data and scoring notes
 
@@ -114,7 +137,10 @@ The 14 plots include pooled and language-specific checkpoint comparisons, a lang
 | `scripts/evaluate_idiom_outputs.py` | Resumable reference-free scoring |
 | `scripts/evaluate_idiom_rankings.py` | Resumable reference-free or reference-based unique rankings |
 | `scripts/generate_graphs.py` | Score- and rank-based evaluation validation, statistics, and plots |
+| `scripts/create_paper_figures.py` | Creates compact paper figures and copies appendix figures |
 | `outputs/score_based/idiom_evaluations_reference_free.jsonl` | Completed score-based evaluation data |
 | `outputs/score_based/analysis/results.md` | Score-based statistical summary and embedded plots |
-| `outputs/rank_based/` | Separate rank-only evaluation files |
+| `outputs/rank_based/` | Separate rank-only evaluation and analysis files |
+| `reports/paper.tex`, `reports/references.bib` | Paper draft and bibliography |
+| `useful_figures/` | Curated main-text and appendix figures referenced by `reports/paper.tex` |
 | `reports/olmo2_13b_checkpoint_verification.md` | Checkpoint verification notes |

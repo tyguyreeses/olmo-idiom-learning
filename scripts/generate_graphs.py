@@ -12,7 +12,7 @@ from matplotlib.lines import Line2D
 import pandas as pd
 import yaml
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SCORE_INPUT = PROJECT_ROOT / "outputs/score_based/idiom_evaluations_reference_free.jsonl"
 DEFAULT_RANK_INPUTS = {
     "reference_free": PROJECT_ROOT / "outputs/rank_based/idiom_rankings_reference_free.jsonl",
